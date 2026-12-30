@@ -16,6 +16,7 @@ export function LotListPage() {
   // 沒有選擇時只看還沒結束的
   const status = option('status', ['all', ...LOT_STATUSES])
   const equipmentId = text('equipmentId')
+  const materialLotId = text('materialLotId')
   const keyword = text('keyword')
   const fromDate = text('from')
   const toDate = text('to')
@@ -24,6 +25,7 @@ export function LotListPage() {
   const lots = useLots({
     status: status === undefined ? UNFINISHED : status === 'all' ? undefined : [status],
     equipmentId,
+    materialLotId,
     keyword,
     from: startOfDay(fromDate),
     to: startOfDay(toDate, 1),
@@ -32,7 +34,7 @@ export function LotListPage() {
 
   const knownIds = equipment.data?.items.map((item) => item.equipmentId) ?? []
   const equipmentIds = equipmentId && !knownIds.includes(equipmentId) ? [equipmentId, ...knownIds] : knownIds
-  const filtered = Boolean(status || equipmentId || keyword || fromDate || toDate)
+  const filtered = Boolean(status || equipmentId || materialLotId || keyword || fromDate || toDate)
   const dateName = equipmentId ? '加工日期' : '投片日期'
 
   function search(event: FormEvent<HTMLFormElement>) {
@@ -43,6 +45,7 @@ export function LotListPage() {
   return (
     <>
       <PageHeading title="批次" />
+      {materialLotId && <p className="summary">只顯示用過原料 {materialLotId} 的批次。</p>}
       <div className="filters">
         {/* 網址的關鍵字改變時重新帶入輸入框 */}
         <form key={keyword} className="search" role="search" onSubmit={search}>
@@ -151,5 +154,5 @@ function Note({ lot }: { lot: Lot }) {
   if (lot.queueDeadline) {
     return <span>最晚 {formatDateTime(lot.queueDeadline)} 開始</span>
   }
-  return '沒有'
+  return lot.reworkCount > 0 ? `重工過 ${lot.reworkCount} 次` : '沒有'
 }

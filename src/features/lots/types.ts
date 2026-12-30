@@ -9,12 +9,13 @@ export const LOT_STATUS_LABELS: Record<LotStatus, string> = {
   CLOSED: '已判定',
 }
 
-export type HoldReason = 'QUEUE_TIME_EXCEEDED' | 'MISPROCESS' | 'STALLED'
+export type HoldReason = 'QUEUE_TIME_EXCEEDED' | 'MISPROCESS' | 'STALLED' | 'MATERIAL_BLOCKED'
 
 export const HOLD_REASON_LABELS: Record<HoldReason, string> = {
   QUEUE_TIME_EXCEEDED: '等待超過時限',
   MISPROCESS: '加工內容不符',
   STALLED: '太久沒有進度',
+  MATERIAL_BLOCKED: '用了停用的原料',
 }
 
 export const DISPOSITIONS = ['REWORK', 'SCRAP', 'USE_AS_IS'] as const
@@ -44,6 +45,7 @@ export interface Lot {
   startedAt: string
   lastProgressAt: string
   completedAt: string | null
+  reworkCount: number
 }
 
 /** 還沒做的步驟，equipmentId 之後都是 null。 */
@@ -57,4 +59,15 @@ export interface LotStep {
   startedAt: string | null
   endedAt: string | null
   waitedSeconds: number | null
+  /** 只有曝光會使用原料，其他步驟是 null。 */
+  materialLotId: string | null
+}
+
+export interface Rework {
+  stepNo: number
+  stepName: string
+  holdReason: HoldReason
+  operator: string
+  note: string
+  reworkedAt: string
 }

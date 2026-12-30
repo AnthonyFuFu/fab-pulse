@@ -1,6 +1,12 @@
 const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
 
+/** 範圍越短，刻度越密。 */
+function stepMinutes(length: number): number {
+  if (length <= 2 * HOUR_MS) return 15
+  return length <= 12 * HOUR_MS ? 60 : 360
+}
+
 export interface TimeTick {
   position: number
   label: string
@@ -11,7 +17,7 @@ export function percentOf(time: number, from: number, to: number): number {
   return Math.min(100, Math.max(0, ((time - from) / (to - from)) * 100))
 }
 
-/** 刻度對齊當地的整點；超過兩天時每天一格。 */
+/** 刻度對齊當地的時間；超過兩天時每天一格。 */
 export function timeTicks(from: number, to: number): TimeTick[] {
   const daily = to - from > 2 * DAY_MS
   const ticks: TimeTick[] = []
@@ -21,11 +27,11 @@ export function timeTicks(from: number, to: number): TimeTick[] {
     if (cursor.getTime() > from) {
       ticks.push({
         position: percentOf(cursor.getTime(), from, to),
-        label: daily ? `${cursor.getMonth() + 1}/${cursor.getDate()}` : `${String(cursor.getHours()).padStart(2, '0')}:00`,
+        label: daily ? `${cursor.getMonth() + 1}/${cursor.getDate()}` : [cursor.getHours(), cursor.getMinutes()].map((part) => String(part).padStart(2, '0')).join(':'),
       })
     }
     if (daily) cursor.setDate(cursor.getDate() + 1)
-    else cursor.setHours(cursor.getHours() + 6)
+    else cursor.setMinutes(cursor.getMinutes() + stepMinutes(to - from))
   }
   return ticks
 }

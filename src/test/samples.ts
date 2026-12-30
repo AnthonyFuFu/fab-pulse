@@ -55,6 +55,7 @@ export function lot(changes: Partial<Lot> = {}): Lot {
     startedAt: '2026-05-15T01:00:00Z',
     lastProgressAt: '2026-05-15T02:00:00Z',
     completedAt: null,
+    reworkCount: 0,
     ...changes,
   }
 }

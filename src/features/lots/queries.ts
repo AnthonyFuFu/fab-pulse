@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { getJson, postJson, withQuery } from '../../api/client'
 import type { Page } from '../../types/page'
 import { useLiveInterval } from '../live/useLiveInterval'
-import type { Disposition, Lot, LotStatus, LotStep } from './types'
+import type { Disposition, Lot, LotStatus, LotStep, Rework } from './types'
 
 const BASE = '/api/v1/lots'
 
@@ -11,6 +11,7 @@ export const UNFINISHED: LotStatus[] = ['HOLD', 'WAITING', 'PROCESSING']
 export interface LotFilter {
   status?: LotStatus[]
   equipmentId?: string
+  materialLotId?: string
   keyword?: string
   from?: string
   to?: string
@@ -44,6 +45,15 @@ export function useLotSteps(lotId: string) {
   })
 }
 
+/** 沒有重工過的批次不需要查詢。 */
+export function useReworks(lotId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['lots', 'reworks', lotId],
+    queryFn: ({ signal }) => getJson<Rework[]>(`${pathOf(lotId)}/reworks`, signal),
+    enabled,
+  })
+}
+
 export function useDisposeLot(lotId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -51,7 +61,7 @@ export function useDisposeLot(lotId: string) {
       postJson<Lot>(`${pathOf(lotId)}/dispose`, decision),
     // 失敗也要更新，因為常見的原因是別人已經先判定了
     onSettled: () => {
-      for (const key of ['lots', 'dashboard']) {
+      for (const key of ['lots', 'materials', 'dashboard']) {
         void queryClient.invalidateQueries({ queryKey: [key] })
       }
     },

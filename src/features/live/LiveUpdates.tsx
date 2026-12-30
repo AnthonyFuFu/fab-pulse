@@ -15,7 +15,7 @@ const BATCH_MS = 300
 const AFFECTED_QUERIES: Record<string, string[]> = {
   'equipment-status': ['dashboard', 'equipment', 'wip'],
   alarm: ['alarms', 'dashboard', 'equipment'],
-  lot: ['lots', 'dashboard', 'wip'],
+  lot: ['lots', 'materials', 'dashboard', 'wip'],
   loan: ['loans', 'equipment', 'wip'],
 }
 

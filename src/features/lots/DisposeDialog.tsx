@@ -32,7 +32,11 @@ export function DisposeDialog({ lot, onClose, onDone }: DisposeDialogProps) {
           {
             onSuccess: () => {
               remember()
-              onDone(`${lot.lotId}：已判定為${DISPOSITION_LABELS[disposition]}。`)
+              onDone(
+                disposition === 'REWORK'
+                  ? `${lot.lotId}：已送回重新曝光。`
+                  : `${lot.lotId}：已判定為${DISPOSITION_LABELS[disposition]}。`,
+              )
             },
           },
         )
@@ -40,7 +44,7 @@ export function DisposeDialog({ lot, onClose, onDone }: DisposeDialogProps) {
     >
       <label className="field">
         <span>判定結果</span>
-        <select name="disposition" required defaultValue="">
+        <select name="disposition" required defaultValue="" aria-describedby="rework-hint">
           <option value="" disabled>
             請選擇
           </option>
@@ -51,6 +55,9 @@ export function DisposeDialog({ lot, onClose, onDone }: DisposeDialogProps) {
           ))}
         </select>
       </label>
+      <p className="soft" id="rework-hint">
+        重工會去除光阻並重新曝光，只適用於曝光後還沒進行下一步的批次。
+      </p>
       <label className="field">
         <span>判定說明</span>
         <textarea name="note" required rows={3} maxLength={500} />

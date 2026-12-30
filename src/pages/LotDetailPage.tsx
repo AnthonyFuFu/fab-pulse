@@ -5,8 +5,8 @@ import { DataView } from '../components/DataView'
 import { PageHeading } from '../components/PageHeading'
 import { DisposeDialog } from '../features/lots/DisposeDialog'
 import { LotStatusLabel } from '../features/lots/LotStatusLabel'
-import { useLot, useLotSteps } from '../features/lots/queries'
-import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep } from '../features/lots/types'
+import { useLot, useLotSteps, useReworks } from '../features/lots/queries'
+import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep, type Rework } from '../features/lots/types'
 import { formatDateTime, formatDuration } from '../utils/format'
 
 export function LotDetailPage() {
@@ -19,6 +19,8 @@ function LotDetail({ lotId }: { lotId: string }) {
   const [notice, setNotice] = useState('')
   const lot = useLot(lotId)
   const steps = useLotSteps(lotId)
+  const reworked = (lot.data?.reworkCount ?? 0) > 0
+  const reworks = useReworks(lotId, reworked)
   const missing = lot.error instanceof ApiError && lot.error.status === 404
 
   return (
@@ -39,6 +41,14 @@ function LotDetail({ lotId }: { lotId: string }) {
             <DataView query={lot}>{(data) => <LotInfo lot={data} />}</DataView>
           </section>
           {lot.data?.holdReason && <HoldPanel lot={lot.data} onDispose={() => setDisposing(true)} />}
+          {reworked && (
+            <section className="panel" aria-labelledby="rework-title">
+              <div className="panel__heading">
+                <h2 id="rework-title">重工紀錄</h2>
+              </div>
+              <DataView query={reworks}>{(data) => <ReworkTable reworks={data} />}</DataView>
+            </section>
+          )}
           <section className="panel" aria-labelledby="step-title">
             <div className="panel__heading">
               <h2 id="step-title">製程紀錄</h2>
@@ -111,6 +121,37 @@ function HoldPanel({ lot, onDispose }: { lot: Lot; onDispose: () => void }) {
   )
 }
 
+function ReworkTable({ reworks }: { reworks: Rework[] }) {
+  return (
+    <table className="data-table">
+      <thead>
+        <tr>
+          <th scope="col">重做的步驟</th>
+          <th scope="col">原因</th>
+          <th scope="col">說明</th>
+          <th scope="col">處理人員</th>
+          <th scope="col">時間</th>
+        </tr>
+      </thead>
+      <tbody>
+        {reworks.map((rework) => (
+          <tr key={rework.reworkedAt}>
+            <th scope="row">
+              {rework.stepNo}. {rework.stepName}
+            </th>
+            <td data-label="原因">{HOLD_REASON_LABELS[rework.holdReason]}</td>
+            <td data-label="說明">{rework.note}</td>
+            <td data-label="處理人員">{rework.operator}</td>
+            <td data-label="時間" className="nowrap">
+              {formatDateTime(rework.reworkedAt)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function StepTable({ steps }: { steps: LotStep[] }) {
   return (
     <table className="data-table">
@@ -134,13 +175,20 @@ function StepTable({ steps }: { steps: LotStep[] }) {
               {step.equipmentId ? <Link to={`/equipment/${encodeURIComponent(step.equipmentId)}`}>{step.equipmentId}</Link> : '還沒開始'}
             </td>
             <td data-label="配方">
-              {step.usedRecipe && step.usedRecipe !== step.recipe ? (
-                <strong className="form-error">
-                  {step.usedRecipe}，應為 {step.recipe}
-                </strong>
-              ) : (
-                step.recipe
-              )}
+              <span>
+                {step.usedRecipe && step.usedRecipe !== step.recipe ? (
+                  <strong className="form-error">
+                    {step.usedRecipe}，應為 {step.recipe}
+                  </strong>
+                ) : (
+                  step.recipe
+                )}
+                {step.materialLotId && (
+                  <Link className="soft" to={`/materials?keyword=${encodeURIComponent(step.materialLotId)}`}>
+                    光阻 {step.materialLotId}
+                  </Link>
+                )}
+              </span>
             </td>
             <td data-label="開始前等待">
               <Waited step={step} />

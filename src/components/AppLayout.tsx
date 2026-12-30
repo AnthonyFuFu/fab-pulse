@@ -3,12 +3,14 @@ import { useLiveState } from '../features/live/LiveUpdates'
 
 const PAGES = [
   { path: '/', name: '總覽' },
+  { path: '/monitoring', name: '監控' },
   { path: '/equipment', name: '設備' },
   { path: '/lots', name: '批次' },
+  { path: '/materials', name: '原料' },
   { path: '/wip', name: 'WIP' },
   { path: '/loans', name: '借機' },
   { path: '/alarms', name: '警報' },
-  { path: '/system', name: '系統狀態' },
+  { path: '/system', name: '系統' },
 ]
 
 export function AppLayout() {

@@ -8,6 +8,8 @@ import { LoanDetailPage } from '../pages/LoanDetailPage'
 import { LoanListPage } from '../pages/LoanListPage'
 import { LotDetailPage } from '../pages/LotDetailPage'
 import { LotListPage } from '../pages/LotListPage'
+import { MaterialListPage } from '../pages/MaterialListPage'
+import { MonitoringPage } from '../pages/MonitoringPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { SystemStatusPage } from '../pages/SystemStatusPage'
 import { WipPage } from '../pages/WipPage'
@@ -17,10 +19,12 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<DashboardPage />} />
+        <Route path="monitoring" element={<MonitoringPage />} />
         <Route path="equipment" element={<EquipmentListPage />} />
         <Route path="equipment/:equipmentId" element={<EquipmentDetailPage />} />
         <Route path="lots" element={<LotListPage />} />
         <Route path="lots/:lotId" element={<LotDetailPage />} />
+        <Route path="materials" element={<MaterialListPage />} />
         <Route path="wip" element={<WipPage />} />
         <Route path="loans" element={<LoanListPage />} />
         <Route path="loans/:loanId" element={<LoanDetailPage />} />

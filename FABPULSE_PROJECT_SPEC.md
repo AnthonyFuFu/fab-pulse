@@ -197,7 +197,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 - `ALARM_RAISED`：設備產生警報。
 - `ALARM_CLEARED`：設備端表示警報已解除。
 - `METRIC_REPORTED`：回報溫度、壓力等模擬數值。
-- `LOT_STARTED`、`LOT_COMPLETED`：批次在設備上開始或完成一步，`data` 包含 `lotId`、`stepNo`、`recipe`。
+- `LOT_STARTED`、`LOT_COMPLETED`：批次在設備上開始或完成一步，`data` 包含 `lotId`、`stepNo`、`recipe`，曝光步驟另外包含光阻批號 `materialLotId`。
 
 ### MQTT Topic
 
@@ -301,6 +301,11 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 1. 上一步完成後，超過製程允許的等待時間還沒開始下一步。
 2. 步驟順序、設備種類或配方與製程流程不符，或上一步沒有完成的紀錄。
 3. 太久沒有任何進度。
+4. 用了停用的原料。
+
+判定重工的批次回到曝光步驟重新走流程；只有剛曝光完、還沒進行下一步的批次可以重工。
+
+原料批號第一次使用時自動登記。人員停用某一批後，還在生產而且用過它的批次全部扣留。
 
 本系統不控制設備，也不派工；扣留與判定只留下紀錄。文獻依據寫在後端的 `docs/fab-scenarios.md` 與 `docs/references.md`。
 
@@ -504,10 +509,18 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
     GET  /api/v1/lots
     GET  /api/v1/lots/{lotId}
     GET  /api/v1/lots/{lotId}/steps
+    GET  /api/v1/lots/{lotId}/reworks
     POST /api/v1/lots/{lotId}/dispose
+
+### 原料
+
+    GET  /api/v1/materials
+    GET  /api/v1/materials/{materialLotId}
+    POST /api/v1/materials/{materialLotId}/block
 
 ### 在製品與借用設備
 
+    GET  /api/v1/monitoring
     GET  /api/v1/wip
     GET  /api/v1/departments
     GET  /api/v1/loans
@@ -584,6 +597,14 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 - 列表：依狀態、設備與部門篩選，統計各部門的借用時間，送出申請。
 - 詳細：核准、退回、取消、開始使用、驗證與歸還，以及操作紀錄。
+
+### G. 原料
+
+顯示光阻批號、是否停用、用過的批次數，並可停用不合格的一批。
+
+### H. 監控
+
+顯示全部設備的狀態時間軸，以及各時段完成的步驟與批次、被扣留的批次與新警報。程式本身的狀況由 Grafana 監控。
 
 ### UI 狀態要求
 
