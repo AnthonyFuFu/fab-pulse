@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { useLiveState } from '../features/live/LiveUpdates'
 
 const PAGES = [
   { path: '/', name: '總覽' },
@@ -8,6 +9,8 @@ const PAGES = [
 ]
 
 export function AppLayout() {
+  const live = useLiveState()
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -27,6 +30,11 @@ export function AppLayout() {
           <span className="app-header__note">模擬工廠，未連接真實設備</span>
         </div>
       </header>
+      <div role="status">
+        {live === 'lost' && (
+          <p className="live-lost">即時更新中斷，正在重新連線。這段時間改為每 5 秒更新一次。</p>
+        )}
+      </div>
       <main className="app-main" id="main">
         <Outlet />
       </main>

@@ -241,6 +241,14 @@ button:disabled {
   margin-left: auto;
 }
 
+/* 即時更新中斷；沒有中斷時不佔位置 */
+.live-lost {
+  padding: 0.625rem 1rem;
+  color: #6b4300;
+  background: #fdebc2;
+  text-align: center;
+}
+
 /* 頁面與區塊 */
 .page-heading {
   display: flex;

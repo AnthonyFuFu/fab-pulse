@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getJson, postJson, withQuery } from '../../api/client'
-import { LIVE_INTERVAL_MS } from '../../api/queryClient'
 import type { Page } from '../../types/page'
+import { useLiveInterval } from '../live/useLiveInterval'
 import type { Alarm, AlarmSeverity, AlarmStatus, AlarmType } from './types'
 
 const BASE = '/api/v1/alarms'
@@ -26,7 +26,7 @@ export function useAlarms({ page = 1, size = 20, status, ...filter }: AlarmFilte
     queryKey: ['alarms', params],
     queryFn: ({ signal }) => getJson<Page<Alarm>>(withQuery(BASE, params), signal),
     placeholderData: keepPreviousData,
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
 

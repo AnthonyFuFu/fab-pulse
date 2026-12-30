@@ -8,7 +8,7 @@ import { useEquipmentList, useLines } from '../features/equipment/queries'
 import { StatusLabel } from '../features/equipment/StatusLabel'
 import { EQUIPMENT_STATUSES, STATUS_LABELS } from '../features/equipment/types'
 import { useFilterParams } from '../hooks/useFilterParams'
-import { formatAgo, formatDateTime } from '../utils/format'
+import { formatDateTime } from '../utils/format'
 
 const SORTS = [
   ['', '設備代碼'],
@@ -103,9 +103,7 @@ export function EquipmentListPage() {
                       </td>
                       <td data-label="最後回報">
                         {item.lastReceivedAt ? (
-                          <time dateTime={item.lastReceivedAt} title={formatDateTime(item.lastReceivedAt)}>
-                            {formatAgo(item.lastReceivedAt, equipment.dataUpdatedAt)}
-                          </time>
+                          <time dateTime={item.lastReceivedAt}>{formatDateTime(item.lastReceivedAt)}</time>
                         ) : (
                           '尚未回報'
                         )}

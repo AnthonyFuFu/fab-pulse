@@ -11,7 +11,7 @@ import { StatusLabel } from '../features/equipment/StatusLabel'
 import { StatusTimeline } from '../features/equipment/StatusTimeline'
 import { TimeStatistics } from '../features/equipment/TimeStatistics'
 import { TIME_RANGES, type Equipment, type Readings, type TimeRange } from '../features/equipment/types'
-import { formatAgo, formatDateTime, formatDuration } from '../utils/format'
+import { formatDateTime, formatDuration } from '../utils/format'
 
 const RANGE_LABELS: Record<TimeRange, string> = { '24h': '最近 24 小時', '7d': '最近 7 天' }
 
@@ -39,7 +39,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
         <>
           <section className="panel" aria-label="設備資訊">
             <DataView query={equipment}>
-              {(data) => <EquipmentInfo equipment={data} now={equipment.dataUpdatedAt} />}
+              {(data) => <EquipmentInfo equipment={data} />}
             </DataView>
           </section>
           <RangeStatistics equipmentId={equipmentId} range={range} onRangeChange={setRange} />
@@ -51,7 +51,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
   )
 }
 
-function EquipmentInfo({ equipment, now }: { equipment: Equipment; now: number }) {
+function EquipmentInfo({ equipment }: { equipment: Equipment }) {
   const { equipmentId, name, lineId, location, lastReceivedAt, unresolvedAlarmCount } = equipment
   return (
     <dl className="figures figures--info">
@@ -59,7 +59,7 @@ function EquipmentInfo({ equipment, now }: { equipment: Equipment; now: number }
       <Info name="產線">{lineId}</Info>
       <Info name="位置">{location ?? '未設定'}</Info>
       <Info name="最後回報">
-        {lastReceivedAt ? `${formatDateTime(lastReceivedAt)}（${formatAgo(lastReceivedAt, now)}）` : '尚未回報'}
+        {lastReceivedAt ? formatDateTime(lastReceivedAt) : '尚未回報'}
       </Info>
       <Info name="未解除警報">
         {unresolvedAlarmCount > 0 ? (

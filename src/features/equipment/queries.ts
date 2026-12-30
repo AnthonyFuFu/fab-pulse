@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getJson, withQuery } from '../../api/client'
-import { LIVE_INTERVAL_MS, STATISTICS_INTERVAL_MS } from '../../api/queryClient'
+import { STATISTICS_INTERVAL_MS } from '../../api/queryClient'
 import type { Page } from '../../types/page'
+import { useLiveInterval } from '../live/useLiveInterval'
 import type {
   Equipment,
   EquipmentEvent,
@@ -36,7 +37,7 @@ export function useEquipmentList({ page = 1, size = 20, ...filter }: EquipmentFi
     queryKey: ['equipment', 'list', params],
     queryFn: ({ signal }) => getJson<Page<Equipment>>(withQuery(BASE, params), signal),
     placeholderData: keepPreviousData,
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
 
@@ -56,7 +57,7 @@ export function useEquipment(equipmentId: string) {
   return useQuery({
     queryKey: ['equipment', 'detail', equipmentId],
     queryFn: ({ signal }) => getJson<Equipment>(pathOf(equipmentId), signal),
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
 
@@ -87,7 +88,7 @@ export function useStatusHistory(equipmentId: string, page: number) {
         signal,
       ),
     placeholderData: keepPreviousData,
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
 
@@ -100,7 +101,7 @@ export function useEvents(equipmentId: string, eventType: EventType | '', page: 
         signal,
       ),
     placeholderData: keepPreviousData,
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
 

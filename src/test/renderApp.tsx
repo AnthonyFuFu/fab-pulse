@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { createQueryClient } from '../api/queryClient'
 import { App } from '../app/App'
+import { LiveUpdatesProvider } from '../features/live/LiveUpdates'
 
 /** 從指定的網址打開整個網站。 */
 export function renderApp(path: string) {
@@ -12,7 +13,9 @@ export function renderApp(path: string) {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
-        <App />
+        <LiveUpdatesProvider>
+          <App />
+        </LiveUpdatesProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   )

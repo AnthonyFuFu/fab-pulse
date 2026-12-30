@@ -682,7 +682,6 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
         validation/
     src/main/resources/
       application.yml
-      db/migration/
     src/test/
 
 ### 前端：`fab-pulse`
@@ -776,7 +775,7 @@ Argo CD Application 與監控設定沿用 `ApplicationDelivery` 既有的位置�
 - React + TypeScript 專案（`fab-pulse`）。
 - Spring Boot MVC 專案（`FabPulse`）。
 - PostgreSQL 設定。
-- Flyway migration。
+- 建立資料庫的 SQL（`FabPulse/fabpulse.sql`，整個專案只有這一份）。
 - Health endpoint。
 - Docker Compose 本機環境（`ApplicationDelivery`）。
 - README 說明如何啟動。

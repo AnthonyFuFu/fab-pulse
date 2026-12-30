@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getJson } from '../../api/client'
-import { LIVE_INTERVAL_MS } from '../../api/queryClient'
 import type { EquipmentStatus } from '../equipment/types'
+import { useLiveInterval } from '../live/useLiveInterval'
 
 export type RejectionReason =
   | 'INVALID_JSON'
@@ -42,6 +42,6 @@ export function useDashboard() {
   return useQuery({
     queryKey: ['dashboard'],
     queryFn: ({ signal }) => getJson<Dashboard>('/api/v1/dashboard', signal),
-    refetchInterval: LIVE_INTERVAL_MS,
+    refetchInterval: useLiveInterval(),
   })
 }
