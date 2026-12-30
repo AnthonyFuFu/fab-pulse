@@ -92,6 +92,20 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
                  ▼
           Spring Boot Backend
 
+### 專案分工
+
+前後端分離，原始碼與部署設定放在三個 repository：
+
+| Repository | 內容 |
+|---|---|
+| `AnthonyFuFu/FabPulse` | Spring Boot 後端，專案根目錄就是 Maven 專案，可直接匯入 STS 執行；設備模擬器放在 `simulator/`，是獨立的 Maven 專案 |
+| `AnthonyFuFu/fab-pulse` | React + TypeScript 前端 |
+| `AnthonyFuFu/ApplicationDelivery` | 所有部署設定：本機 Docker Compose、Kubernetes、Argo CD、監控，放在 `applications/fabpulse/` |
+
+- 前端與後端只透過 REST API 與 SSE 溝通，可以各自開發、測試、建置與發布。
+- 前端與後端的 repository 只保留各自的 Dockerfile 與 CI，不放部署設定。
+- 本規格書在前端與後端 repository 各放一份，修改時兩份要同步。
+
 ### 架構原則
 
 - HTTP API 使用 Spring MVC。
@@ -524,7 +538,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ## 13. 設備模擬器
 
-第一版可建立獨立的 Java 程式或 Spring Boot 模組，定時向 MQTT Broker 發布資料。
+獨立的 Spring Boot 程式，放在 `FabPulse` repository 的 `simulator/`，定時向 MQTT Broker 發布資料。
 
 ### 模擬器需要的功能
 
@@ -610,13 +624,13 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ## 15. CI/CD 與 Kubernetes
 
-整合目前已有的工具：
+前端與後端 repository 各自有 GitHub Actions，各自建置映像檔。整合目前已有的工具：
 
     GitHub Actions
         → 執行測試與程式碼檢查
         → 建置 Docker Image
         → 推送 Image 至 Harbor
-        → 更新部署設定
+        → 更新 ApplicationDelivery 的部署設定
         → Argo CD 部署至 Kubernetes
 
 ### Kubernetes 部署要求
@@ -627,68 +641,78 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 - PostgreSQL、MQTT Broker 的連線資訊由環境變數或 Secret 管理。
 - 不得把密碼、Token 或私鑰提交到 Git。
 - 支援設定版本標籤與回退。
-- 將部署設定與應用程式原始碼適度分離。
+- 部署設定集中在 `ApplicationDelivery`，不放在前端或後端的 repository。
 - 準備本機開發環境設定，避免開發者一開始就必須依賴 Kubernetes。
 
 ---
 
 ## 16. 建議程式碼結構
 
-### Backend
+### 後端：`FabPulse`
 
-    backend/
-      src/main/java/.../
-        equipment/
-          controller/
-          service/
-          repository/
-          domain/
-          dto/
-        event/
-          mqtt/
-          service/
-          repository/
-          domain/
-        alarm/
-          controller/
-          service/
-          repository/
-          domain/
-        common/
-          config/
-          exception/
-          observability/
-          validation/
-      src/main/resources/
-        application.yml
-        db/migration/
-      src/test/
-
-### Frontend
-
-    frontend/
+    pom.xml
+    mvnw
+    Dockerfile
+    src/main/java/com/fabpulse/
+      equipment/
+        controller/
+        service/
+        repository/
+        domain/
+        dto/
+      event/
+        mqtt/
+        service/
+        repository/
+        domain/
+      alarm/
+        controller/
+        service/
+        repository/
+        domain/
+      common/
+        config/
+        exception/
+        observability/
+        validation/
+    src/main/resources/
+      application.yml
+      db/migration/
+    src/test/
+    simulator/
+      pom.xml
       src/
-        app/
-        pages/
-        components/
-        features/
-          equipment/
-          alarms/
-          dashboard/
-        api/
-        hooks/
-        types/
-        styles/
 
-### Deployment
+### 前端：`fab-pulse`
 
-    deploy/
-      docker-compose/
-      kubernetes/
-      argocd/
-      monitoring/
+    package.json
+    Dockerfile
+    src/
+      app/
+      pages/
+      components/
+      features/
+        equipment/
+        alarms/
+        dashboard/
+      api/
+      hooks/
+      types/
+      styles/
 
-若目前 GitOps 設定已放在其他 repository，AI Agent 不要直接搬移或覆寫現有設定；應先檢查既有 repository，再提出整合方式。
+### 部署：`ApplicationDelivery`
+
+    applications/
+      fabpulse/
+        local/          本機 Docker Compose
+        backend/        Kubernetes，Milestone 6 加入
+        frontend/       Kubernetes，Milestone 6 加入
+        database/       PostgreSQL，Milestone 6 加入
+        mqtt/           Mosquitto，Milestone 6 加入
+
+Argo CD Application 與監控設定沿用 `ApplicationDelivery` 既有的位置：`clusters/production/applications/` 與 `platform/monitoring/`。
+
+`ApplicationDelivery` 也管理其他專案，AI Agent 不要搬移或覆寫其他專案的設定；應先檢查既有內容，再提出整合方式。
 
 ---
 
@@ -736,12 +760,12 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ### Milestone 1：專案骨架
 
-- React + TypeScript 專案。
-- Spring Boot MVC 專案。
+- React + TypeScript 專案（`fab-pulse`）。
+- Spring Boot MVC 專案（`FabPulse`）。
 - PostgreSQL 設定。
 - Flyway migration。
 - Health endpoint。
-- Docker Compose 本機環境。
+- Docker Compose 本機環境（`ApplicationDelivery`）。
 - README 說明如何啟動。
 
 ### Milestone 2：設備與事件基本流程
@@ -814,7 +838,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 請 AI Agent 遵守以下規則：
 
-1. 開始 coding 前，先檢查 repository 現況與既有工具版本。
+1. 開始 coding 前，先檢查三個 repository 的現況與既有工具版本；程式碼要放在第 3 節「專案分工」指定的 repository，不要把前端與後端放在一起。
 2. 不要一次產生所有功能；依 Milestone 分階段實作。
 3. 每個階段先說明要新增或修改的檔案，再進行修改。
 4. 不要自行覆寫現有 GitHub Actions、Kubernetes、Argo CD 或監控設定；先檢查並提出整合計畫。
@@ -829,7 +853,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ### 給 AI Agent 的第一個 Prompt
 
-    請先檢查目前 repository 的目錄、Java、Spring Boot、Node.js、Docker、
+    請先檢查 FabPulse、fab-pulse 與 ApplicationDelivery 三個 repository 的目錄、Java、Spring Boot、Node.js、Docker、
     Kubernetes、GitHub Actions、Harbor、Argo CD、Prometheus、Grafana 和
     OpenSearch 設定。
 
@@ -837,7 +861,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
     請先依 FABPULSE_PROJECT_SPEC.md 回報：
 
-    1. 目前 repository 的架構摘要。
+    1. 三個 repository 的架構摘要。
     2. 已有功能與工具。
     3. 缺少的功能。
     4. 建議的 Milestone 1 實作計畫。
