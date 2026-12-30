@@ -561,6 +561,31 @@ time {
   background: var(--unknown-bg);
 }
 
+.lot-status {
+  padding: 0.125rem 0.5rem;
+  color: var(--unknown);
+  background: var(--unknown-bg);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lot-status--hold {
+  color: #fff;
+  background: var(--down);
+}
+
+.lot-status--processing,
+.lot-status--completed {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.panel__action {
+  margin-top: 1rem;
+}
+
 /* 數字 */
 .figures {
   display: grid;
@@ -590,6 +615,7 @@ time {
 }
 
 .figures--info dd,
+.figures--lot dd,
 .figures--minor dd {
   font-size: 1rem;
 }
@@ -776,6 +802,10 @@ select {
     color: var(--ink-soft);
     content: attr(data-label);
   }
+}
+
+.data-table__pending {
+  color: var(--ink-soft);
 }
 
 /* 圖表 */
@@ -1041,6 +1071,10 @@ select {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .figures--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
@@ -1096,6 +1130,6 @@ select {
   }
 
   .figures--info {
-    grid-template-columns: 1.4fr 0.8fr 0.6fr 1.8fr 0.8fr;
+    grid-template-columns: 1.4fr 0.8fr 0.6fr 1.6fr 0.8fr 0.9fr;
   }
 }

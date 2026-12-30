@@ -35,6 +35,20 @@ export function formatDuration(totalSeconds: number): string {
     .join(' ')
 }
 
+/** 日期以使用者的時區為準；後端的結束時間不包含在內，所以迄日要加一天。 */
+export function startOfDay(date: string, addDays = 0): string | undefined {
+  const start = new Date(`${date}T00:00:00`)
+  if (Number.isNaN(start.getTime())) return undefined
+  start.setDate(start.getDate() + addDays)
+  return start.toISOString()
+}
+
+/** 以使用者的時區取出日期，格式與日期輸入框相同。 */
+export function toDateInput(iso: string): string {
+  const date = new Date(iso)
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
+}
+
 /** now 用資料取得的時間，畫面上的時間差才會與資料一致。 */
 export function formatAgo(iso: string, now: number): string {
   const seconds = Math.max(0, Math.floor((now - Date.parse(iso)) / 1_000))

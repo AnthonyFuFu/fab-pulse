@@ -1,0 +1,171 @@
+import { useState, type ReactNode } from 'react'
+import { Link, useParams } from 'react-router'
+import { ApiError } from '../api/client'
+import { DataView } from '../components/DataView'
+import { PageHeading } from '../components/PageHeading'
+import { DisposeDialog } from '../features/lots/DisposeDialog'
+import { LotStatusLabel } from '../features/lots/LotStatusLabel'
+import { useLot, useLotSteps } from '../features/lots/queries'
+import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep } from '../features/lots/types'
+import { formatDateTime, formatDuration } from '../utils/format'
+
+export function LotDetailPage() {
+  const { lotId = '' } = useParams()
+  return <LotDetail key={lotId} lotId={lotId} />
+}
+
+function LotDetail({ lotId }: { lotId: string }) {
+  const [disposing, setDisposing] = useState(false)
+  const [notice, setNotice] = useState('')
+  const lot = useLot(lotId)
+  const steps = useLotSteps(lotId)
+  const missing = lot.error instanceof ApiError && lot.error.status === 404
+
+  return (
+    <>
+      <Link className="back-link" to="/lots">
+        回批次列表
+      </Link>
+      <PageHeading title={lotId}>{lot.data && <LotStatusLabel status={lot.data.status} />}</PageHeading>
+      <p className={notice ? 'notice' : undefined} role="status">
+        {notice}
+      </p>
+
+      {missing ? (
+        <div className="panel data-state">找不到這個批次，請回批次列表重新選擇。</div>
+      ) : (
+        <>
+          <section className="panel" aria-label="批次資訊">
+            <DataView query={lot}>{(data) => <LotInfo lot={data} />}</DataView>
+          </section>
+          {lot.data?.holdReason && <HoldPanel lot={lot.data} onDispose={() => setDisposing(true)} />}
+          <section className="panel" aria-labelledby="step-title">
+            <div className="panel__heading">
+              <h2 id="step-title">製程紀錄</h2>
+              <span>簡化的示範流程</span>
+            </div>
+            <DataView query={steps}>{(data) => <StepTable steps={data} />}</DataView>
+          </section>
+        </>
+      )}
+
+      {disposing && lot.data && (
+        <DisposeDialog
+          lot={lot.data}
+          onClose={() => setDisposing(false)}
+          onDone={(message) => {
+            setDisposing(false)
+            setNotice(message)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+function LotInfo({ lot }: { lot: Lot }) {
+  return (
+    <dl className="figures figures--lot">
+      <Info name="目前步驟">
+        第 {lot.currentStepNo} 步，共 {lot.totalSteps} 步
+      </Info>
+      <Info name="晶圓">{lot.waferCount} 片</Info>
+      <Info name="投片時間">{formatDateTime(lot.startedAt)}</Info>
+      {lot.completedAt ? (
+        <Info name="完成時間">{formatDateTime(lot.completedAt)}</Info>
+      ) : (
+        <Info name="最晚開始下一步">{lot.queueDeadline ? formatDateTime(lot.queueDeadline) : '沒有限制'}</Info>
+      )}
+    </dl>
+  )
+}
+
+function Info({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function HoldPanel({ lot, onDispose }: { lot: Lot; onDispose: () => void }) {
+  return (
+    <section className="panel" aria-labelledby="hold-title">
+      <div className="panel__heading">
+        <h2 id="hold-title">扣留原因：{lot.holdReason && HOLD_REASON_LABELS[lot.holdReason]}</h2>
+        {lot.heldAt && <span>{formatDateTime(lot.heldAt)}</span>}
+      </div>
+      <p>{lot.holdMessage}</p>
+      {lot.disposition ? (
+        <p className="soft">
+          {lot.disposedBy} 於 {lot.disposedAt && formatDateTime(lot.disposedAt)} 判定為
+          {DISPOSITION_LABELS[lot.disposition]}。{lot.dispositionNote}
+        </p>
+      ) : (
+        <button type="button" className="panel__action" onClick={onDispose}>
+          判定批次
+        </button>
+      )}
+    </section>
+  )
+}
+
+function StepTable({ steps }: { steps: LotStep[] }) {
+  return (
+    <table className="data-table">
+      <thead>
+        <tr>
+          <th scope="col">步驟</th>
+          <th scope="col">設備</th>
+          <th scope="col">配方</th>
+          <th scope="col">開始前等待</th>
+          <th scope="col">開始</th>
+          <th scope="col">完成</th>
+        </tr>
+      </thead>
+      <tbody>
+        {steps.map((step) => (
+          <tr key={`${step.stepNo}-${step.startedAt}`} className={step.startedAt ? undefined : 'data-table__pending'}>
+            <th scope="row">
+              {step.stepNo}. {step.name}
+            </th>
+            <td data-label="設備">
+              {step.equipmentId ? <Link to={`/equipment/${encodeURIComponent(step.equipmentId)}`}>{step.equipmentId}</Link> : '還沒開始'}
+            </td>
+            <td data-label="配方">
+              {step.usedRecipe && step.usedRecipe !== step.recipe ? (
+                <strong className="form-error">
+                  {step.usedRecipe}，應為 {step.recipe}
+                </strong>
+              ) : (
+                step.recipe
+              )}
+            </td>
+            <td data-label="開始前等待">
+              <Waited step={step} />
+            </td>
+            <td data-label="開始" className="nowrap">
+              {step.startedAt && formatDateTime(step.startedAt)}
+            </td>
+            <td data-label="完成" className="nowrap">
+              {step.endedAt && formatDateTime(step.endedAt)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function Waited({ step: { waitedSeconds, maxQueueMinutes } }: { step: LotStep }) {
+  const limit = maxQueueMinutes === null ? '' : `上限 ${maxQueueMinutes} 分`
+  if (waitedSeconds === null) return limit
+  const exceeded = maxQueueMinutes !== null && waitedSeconds > maxQueueMinutes * 60
+  return (
+    <span className={exceeded ? 'form-error' : undefined}>
+      {formatDuration(waitedSeconds)}
+      {limit && `（${limit}）`}
+    </span>
+  )
+}

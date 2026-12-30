@@ -100,6 +100,23 @@ export function DashboardPage() {
             </Link>
           </section>
 
+          <section className="panel" aria-labelledby="lot-title">
+            <div className="panel__heading">
+              <h2 id="lot-title">批次</h2>
+            </div>
+            <DataView query={dashboard}>
+              {({ lotsInProcess, lotsOnHold }) => (
+                <dl className="figures figures--two">
+                  <Figure name="生產中" value={lotsInProcess} />
+                  <Figure name="扣留中，等待判定" value={lotsOnHold} />
+                </dl>
+              )}
+            </DataView>
+            <Link className="panel__more" to="/lots">
+              前往批次列表
+            </Link>
+          </section>
+
           <section className="panel columns__later" aria-labelledby="message-title">
             <div className="panel__heading">
               <h2 id="message-title">設備訊息</h2>

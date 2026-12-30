@@ -68,6 +68,9 @@ function EquipmentInfo({ equipment }: { equipment: Equipment }) {
           '沒有'
         )}
       </Info>
+      <Info name="加工過的批次">
+        <Link to={`/lots?status=all&equipmentId=${encodeURIComponent(equipmentId)}`}>查看</Link>
+      </Info>
     </dl>
   )
 }

@@ -18,7 +18,7 @@ import {
 } from '../features/alarms/types'
 import { useAllEquipment } from '../features/equipment/queries'
 import { useFilterParams } from '../hooks/useFilterParams'
-import { formatDateTime } from '../utils/format'
+import { formatDateTime, startOfDay, toDateInput } from '../utils/format'
 
 export function AlarmCenterPage() {
   const { text, option, page, update, clear } = useFilterParams()
@@ -127,6 +127,9 @@ export function AlarmCenterPage() {
                           {alarm.message}
                           {alarm.alarmCode && `（${alarm.alarmCode}）`}
                         </span>
+                        {alarm.alarmType === 'PROCESS_OUT_OF_CONTROL' && (
+                          <Link to={affectedLots(alarm)}>當天經過的批次</Link>
+                        )}
                       </th>
                       <td data-label="嚴重程度">
                         <SeverityLabel severity={alarm.severity} />
@@ -177,6 +180,12 @@ export function AlarmCenterPage() {
   )
 }
 
+/** 數值異常時加工的晶圓可能受影響，連到當天經過這台設備的批次。 */
+function affectedLots({ equipmentId, openedAt }: Alarm): string {
+  const date = toDateInput(openedAt)
+  return `/lots?${new URLSearchParams({ status: 'all', equipmentId, from: date, to: date })}`
+}
+
 function Handling({ alarm }: { alarm: Alarm }) {
   if (alarm.status === 'RESOLVED') {
     const operator = alarm.resolvedBy === 'system' ? '系統自動解除' : alarm.resolvedBy
@@ -196,12 +205,4 @@ function Handling({ alarm }: { alarm: Alarm }) {
     )
   }
   return null
-}
-
-/** 日期以使用者的時區為準；後端的結束時間不包含在內，所以迄日要加一天。 */
-function startOfDay(date: string, addDays = 0): string | undefined {
-  const start = new Date(`${date}T00:00:00`)
-  if (Number.isNaN(start.getTime())) return undefined
-  start.setDate(start.getDate() + addDays)
-  return start.toISOString()
 }

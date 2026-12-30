@@ -26,7 +26,15 @@ export interface StatusRecord {
   endedAt: string | null
 }
 
-export const EVENT_TYPES = ['STATUS_CHANGED', 'METRIC_REPORTED', 'HEARTBEAT', 'ALARM_RAISED', 'ALARM_CLEARED'] as const
+export const EVENT_TYPES = [
+  'STATUS_CHANGED',
+  'METRIC_REPORTED',
+  'HEARTBEAT',
+  'ALARM_RAISED',
+  'ALARM_CLEARED',
+  'LOT_STARTED',
+  'LOT_COMPLETED',
+] as const
 export type EventType = (typeof EVENT_TYPES)[number]
 
 export const EVENT_TYPE_LABELS: Record<EventType, string> = {
@@ -35,6 +43,8 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   HEARTBEAT: '定期回報',
   ALARM_RAISED: '設備警報',
   ALARM_CLEARED: '設備警報解除',
+  LOT_STARTED: '批次開始',
+  LOT_COMPLETED: '批次完成',
 }
 
 export interface EquipmentEvent {

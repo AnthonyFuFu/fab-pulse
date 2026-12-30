@@ -15,6 +15,7 @@ const BATCH_MS = 300
 const AFFECTED_QUERIES: Record<string, string[]> = {
   'equipment-status': ['dashboard', 'equipment'],
   alarm: ['alarms', 'dashboard', 'equipment'],
+  lot: ['lots', 'dashboard'],
 }
 
 const LiveStateContext = createContext<LiveState>('connecting')

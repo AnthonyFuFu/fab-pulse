@@ -197,6 +197,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 - `ALARM_RAISED`：設備產生警報。
 - `ALARM_CLEARED`：設備端表示警報已解除。
 - `METRIC_REPORTED`：回報溫度、壓力等模擬數值。
+- `LOT_STARTED`、`LOT_COMPLETED`：批次在設備上開始或完成一步，`data` 包含 `lotId`、`stepNo`、`recipe`。
 
 ### MQTT Topic
 
@@ -272,6 +273,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 2. 設備超過回報期限：建立失聯警報。
 3. `receivedAt - occurredAt` 超過門檻：記錄延遲警報或事件。
 4. 短時間內頻繁切換 RUN／DOWN：建立頻繁狀態變更警報。
+5. 運轉中的感測數值超出管制界限（目標值加減 3 個標準差）：建立製程超出管制界限警報。
 
 門檻應可設定。第一版可以使用應用程式設定值，不必先做完整規則管理介面。
 
@@ -291,6 +293,16 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 - 解除原因或備註。
 
 同一設備的相同警報，在原警報尚未解除時，應避免每次收到相同事件就重複建立一筆 OPEN 警報。
+
+### 批次與扣留
+
+批次依固定的製程流程前進，下列情況要扣留，等待人員判定重工、報廢或可以使用：
+
+1. 上一步完成後，超過製程允許的等待時間還沒開始下一步。
+2. 步驟順序、設備種類或配方與製程流程不符，或上一步沒有完成的紀錄。
+3. 太久沒有任何進度。
+
+本系統不控制設備，也不派工；扣留與判定只留下紀錄。文獻依據寫在後端的 `docs/fab-scenarios.md`。
 
 ---
 
@@ -471,11 +483,18 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 }
 ```
 
+### 批次
+
+    GET  /api/v1/lots
+    GET  /api/v1/lots/{lotId}
+    GET  /api/v1/lots/{lotId}/steps
+    POST /api/v1/lots/{lotId}/dispose
+
 ### 即時更新
 
     GET /api/v1/stream
 
-此端點使用 SSE 推送設備狀態及警報更新。
+此端點使用 SSE 推送設備狀態、警報及批次更新。
 
 ### 健康與監控
 
@@ -565,6 +584,9 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
     out-of-order-event
     rapid-state-flapping
     invalid-payload
+    process-drift
+    wrong-recipe
+    queue-time-exceeded
 
 每個情境要能透過設定或命令選擇，不要每次都依賴隨機行為，否則展示時不容易重現。
 

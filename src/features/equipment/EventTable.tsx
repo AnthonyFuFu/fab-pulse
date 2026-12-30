@@ -11,6 +11,9 @@ const DATA_LABELS: Record<string, string> = {
   pressure: '壓力',
   alarmCode: '代碼',
   message: '說明',
+  lotId: '批次',
+  stepNo: '步驟',
+  recipe: '配方',
 }
 
 export function EventTable({ equipmentId }: { equipmentId: string }) {

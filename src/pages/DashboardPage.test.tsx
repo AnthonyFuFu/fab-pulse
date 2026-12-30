@@ -8,6 +8,8 @@ const DASHBOARD = {
   statusCounts: { RUN: 1, IDLE: 0, DOWN: 1, UNKNOWN: 0 },
   openAlarmCount: 1,
   acknowledgedAlarmCount: 0,
+  lotsInProcess: 6,
+  lotsOnHold: 2,
   recentStatusChanges: [
     { equipmentId: 'ETCH-01', previousStatus: 'RUN', newStatus: 'DOWN', startedAt: '2026-05-15T02:00:00Z' },
   ],
@@ -36,6 +38,7 @@ test('顯示狀態數量、產線、警報、狀態變化與訊息', async () =>
   expect(await screen.findByRole('link', { name: 'ETCH-01 設備停機' })).toBeVisible()
   expect(screen.getByText('待確認 1，處理中 0')).toBeVisible()
   expect(screen.getByText('由運行轉為停機')).toBeVisible()
+  expect(screen.getByRole('region', { name: '批次' })).toHaveTextContent('生產中6扣留中，等待判定2')
   expect(screen.getByText('1,200')).toBeVisible()
   expect(screen.getByText('不是有效的 JSON')).toBeVisible()
 })
@@ -50,5 +53,5 @@ test('一個區塊失敗時，其他區塊照常顯示', async () => {
 
   expect(await screen.findByRole('region', { name: 'LINE-01' })).toBeVisible()
   expect(await screen.findByText('目前沒有未解除的警報。')).toBeVisible()
-  expect(screen.getAllByRole('alert')).toHaveLength(3)
+  expect(screen.getAllByRole('alert')).toHaveLength(4)
 })

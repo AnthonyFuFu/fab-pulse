@@ -23,6 +23,8 @@ export interface Dashboard {
   statusCounts: Record<EquipmentStatus, number>
   openAlarmCount: number
   acknowledgedAlarmCount: number
+  lotsInProcess: number
+  lotsOnHold: number
   recentStatusChanges: {
     equipmentId: string
     previousStatus: EquipmentStatus

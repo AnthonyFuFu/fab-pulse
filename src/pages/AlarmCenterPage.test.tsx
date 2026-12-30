@@ -78,7 +78,7 @@ test('網站只開放查看時說明不能處理警報', async () => {
   await userEvent.type(screen.getByLabelText('處理人員'), 'operator-01')
   await userEvent.click(screen.getByRole('button', { name: '確認警報' }))
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('目前的網路只能查看，不能處理警報。')
+  expect(await screen.findByRole('alert')).toHaveTextContent('目前的網路只能查看，不能處理警報或批次。')
 })
 
 test('依設備、狀態、嚴重程度與日期篩選', async () => {

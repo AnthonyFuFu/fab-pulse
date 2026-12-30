@@ -1,5 +1,6 @@
 import type { Alarm } from '../features/alarms/types'
 import type { Equipment } from '../features/equipment/types'
+import type { Lot } from '../features/lots/types'
 
 export function equipment(changes: Partial<Equipment> = {}): Equipment {
   return {
@@ -30,6 +31,29 @@ export function alarm(changes: Partial<Alarm> = {}): Alarm {
     resolvedAt: null,
     resolvedBy: null,
     resolutionNote: null,
+    ...changes,
+  }
+}
+
+export function lot(changes: Partial<Lot> = {}): Lot {
+  return {
+    lotId: 'LOT-1',
+    waferCount: 25,
+    status: 'HOLD',
+    currentStepNo: 11,
+    currentStepName: '閘極氧化',
+    totalSteps: 16,
+    queueDeadline: '2026-05-15T02:10:00Z',
+    holdReason: 'QUEUE_TIME_EXCEEDED',
+    holdMessage: '超過 10 分鐘還沒開始第 11 步（閘極氧化）',
+    heldAt: '2026-05-15T02:11:00Z',
+    disposition: null,
+    disposedBy: null,
+    disposedAt: null,
+    dispositionNote: null,
+    startedAt: '2026-05-15T01:00:00Z',
+    lastProgressAt: '2026-05-15T02:00:00Z',
+    completedAt: null,
     ...changes,
   }
 }
