@@ -94,16 +94,18 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ### 專案分工
 
-前後端分離，原始碼與部署設定放在三個 repository：
+前後端分離，原始碼與部署設定放在四個 repository：
 
 | Repository | 內容 |
 |---|---|
-| `AnthonyFuFu/FabPulse` | Spring Boot 後端，專案根目錄就是 Maven 專案，可直接匯入 STS 執行；設備模擬器放在 `simulator/`，是獨立的 Maven 專案 |
+| `AnthonyFuFu/FabPulse` | Spring Boot 後端，專案根目錄就是 Maven 專案，可直接匯入 STS 執行 |
+| `AnthonyFuFu/FabPulseSimulator` | 設備模擬器，獨立的 Spring Boot 專案，可直接匯入 STS 執行 |
 | `AnthonyFuFu/fab-pulse` | React + TypeScript 前端 |
 | `AnthonyFuFu/ApplicationDelivery` | 所有部署設定：本機 Docker Compose、Kubernetes、Argo CD、監控，放在 `applications/fabpulse/` |
 
 - 前端與後端只透過 REST API 與 SSE 溝通，可以各自開發、測試、建置與發布。
-- 前端與後端的 repository 只保留各自的 Dockerfile 與 CI，不放部署設定。
+- 模擬器與後端只透過 MQTT 溝通，不共用程式碼；事件格式以第 6 節為準。
+- 前端、後端與模擬器的 repository 只保留各自的 Dockerfile 與 CI，不放部署設定。
 - 本規格書在前端與後端 repository 各放一份，修改時兩份要同步。
 
 ### 架構原則
@@ -538,7 +540,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ## 13. 設備模擬器
 
-獨立的 Spring Boot 程式，放在 `FabPulse` repository 的 `simulator/`，定時向 MQTT Broker 發布資料。
+獨立的 Spring Boot 程式，放在 `FabPulseSimulator` repository，定時向 MQTT Broker 發布資料。
 
 ### 模擬器需要的功能
 
@@ -624,7 +626,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 
 ## 15. CI/CD 與 Kubernetes
 
-前端與後端 repository 各自有 GitHub Actions，各自建置映像檔。整合目前已有的工具：
+前端、後端與模擬器 repository 各自有 GitHub Actions，各自建置映像檔。整合目前已有的工具：
 
     GitHub Actions
         → 執行測試與程式碼檢查
@@ -641,7 +643,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
 - PostgreSQL、MQTT Broker 的連線資訊由環境變數或 Secret 管理。
 - 不得把密碼、Token 或私鑰提交到 Git。
 - 支援設定版本標籤與回退。
-- 部署設定集中在 `ApplicationDelivery`，不放在前端或後端的 repository。
+- 部署設定集中在 `ApplicationDelivery`，不放在應用程式的 repository。
 - 準備本機開發環境設定，避免開發者一開始就必須依賴 Kubernetes。
 
 ---
@@ -679,9 +681,6 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
       application.yml
       db/migration/
     src/test/
-    simulator/
-      pom.xml
-      src/
 
 ### 前端：`fab-pulse`
 
@@ -700,6 +699,16 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
       types/
       styles/
 
+### 設備模擬器：`FabPulseSimulator`
+
+    pom.xml
+    mvnw
+    Dockerfile
+    src/main/java/com/fabpulse/simulator/
+    src/main/resources/
+      application.yml
+    src/test/
+
 ### 部署：`ApplicationDelivery`
 
     applications/
@@ -707,6 +716,7 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
         local/          本機 Docker Compose
         backend/        Kubernetes，Milestone 6 加入
         frontend/       Kubernetes，Milestone 6 加入
+        simulator/      Kubernetes，Milestone 6 加入
         database/       PostgreSQL，Milestone 6 加入
         mqtt/           Mosquitto，Milestone 6 加入
 
@@ -838,7 +848,7 @@ Argo CD Application 與監控設定沿用 `ApplicationDelivery` 既有的位置�
 
 請 AI Agent 遵守以下規則：
 
-1. 開始 coding 前，先檢查三個 repository 的現況與既有工具版本；程式碼要放在第 3 節「專案分工」指定的 repository，不要把前端與後端放在一起。
+1. 開始 coding 前，先檢查四個 repository 的現況與既有工具版本；程式碼要放在第 3 節「專案分工」指定的 repository，不要把前端、後端與模擬器放在一起。
 2. 不要一次產生所有功能；依 Milestone 分階段實作。
 3. 每個階段先說明要新增或修改的檔案，再進行修改。
 4. 不要自行覆寫現有 GitHub Actions、Kubernetes、Argo CD 或監控設定；先檢查並提出整合計畫。
@@ -853,7 +863,7 @@ Argo CD Application 與監控設定沿用 `ApplicationDelivery` 既有的位置�
 
 ### 給 AI Agent 的第一個 Prompt
 
-    請先檢查 FabPulse、fab-pulse 與 ApplicationDelivery 三個 repository 的目錄、Java、Spring Boot、Node.js、Docker、
+    請先檢查 FabPulse、fab-pulse、FabPulseSimulator 與 ApplicationDelivery 四個 repository 的目錄、Java、Spring Boot、Node.js、Docker、
     Kubernetes、GitHub Actions、Harbor、Argo CD、Prometheus、Grafana 和
     OpenSearch 設定。
 
@@ -861,7 +871,7 @@ Argo CD Application 與監控設定沿用 `ApplicationDelivery` 既有的位置�
 
     請先依 FABPULSE_PROJECT_SPEC.md 回報：
 
-    1. 三個 repository 的架構摘要。
+    1. 四個 repository 的架構摘要。
     2. 已有功能與工具。
     3. 缺少的功能。
     4. 建議的 Milestone 1 實作計畫。

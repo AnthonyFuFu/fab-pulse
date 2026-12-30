@@ -5,7 +5,8 @@ FabPulse 是模擬智慧工廠的設備監控與事件處理平台，這裡是 R
 | 專案 | 內容 |
 |---|---|
 | [fab-pulse](https://github.com/AnthonyFuFu/fab-pulse)（這裡） | React 前端 |
-| [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Spring Boot 後端與設備模擬器 |
+| [FabPulse](https://github.com/AnthonyFuFu/FabPulse) | Spring Boot 後端 |
+| [FabPulseSimulator](https://github.com/AnthonyFuFu/FabPulseSimulator) | 設備模擬器 |
 | [ApplicationDelivery](https://github.com/AnthonyFuFu/ApplicationDelivery) | 本機 Docker Compose，以及之後的 Kubernetes 部署設定 |
 
 ## 目前進度
