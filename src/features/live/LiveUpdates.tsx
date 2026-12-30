@@ -13,9 +13,10 @@ const BATCH_MS = 300
 
 /** 收到通知後，哪些資料需要重新查詢。 */
 const AFFECTED_QUERIES: Record<string, string[]> = {
-  'equipment-status': ['dashboard', 'equipment'],
+  'equipment-status': ['dashboard', 'equipment', 'wip'],
   alarm: ['alarms', 'dashboard', 'equipment'],
-  lot: ['lots', 'dashboard'],
+  lot: ['lots', 'dashboard', 'wip'],
+  loan: ['loans', 'equipment', 'wip'],
 }
 
 const LiveStateContext = createContext<LiveState>('connecting')

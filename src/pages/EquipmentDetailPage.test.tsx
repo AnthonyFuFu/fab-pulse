@@ -22,6 +22,7 @@ function stubDetail() {
         downCount: 1,
         averageRecoverySeconds: 21_600,
         averageAcknowledgeSeconds: null,
+        e10: { productiveSeconds: 3600, standbySeconds: 0, engineeringSeconds: 1800, scheduledDownSeconds: 0, unscheduledDownSeconds: 600, unknownSeconds: 0 },
         segments: [
           { status: 'DOWN', startedAt: FROM, endedAt: '2026-05-15T06:00:00Z' },
           { status: 'RUN', startedAt: '2026-05-15T06:00:00Z', endedAt: TO },

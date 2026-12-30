@@ -63,6 +63,16 @@ export interface StatusSegment {
   endedAt: string
 }
 
+/** 依 SEMI E10 分類的秒數；失聯不屬於 E10 的分類。 */
+export interface E10Times {
+  productiveSeconds: number
+  standbySeconds: number
+  engineeringSeconds: number
+  scheduledDownSeconds: number
+  unscheduledDownSeconds: number
+  unknownSeconds: number
+}
+
 export interface EquipmentMetrics {
   from: string
   to: string
@@ -74,6 +84,7 @@ export interface EquipmentMetrics {
   downCount: number
   averageRecoverySeconds: number | null
   averageAcknowledgeSeconds: number | null
+  e10: E10Times
   segments: StatusSegment[]
 }
 
@@ -92,3 +103,5 @@ export interface Readings {
 
 export const TIME_RANGES = ['24h', '7d'] as const
 export type TimeRange = (typeof TIME_RANGES)[number]
+
+export const TIME_RANGE_LABELS: Record<TimeRange, string> = { '24h': '最近 24 小時', '7d': '最近 7 天' }

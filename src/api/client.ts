@@ -42,7 +42,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   // 4xx 的說明由後端提供；5xx 可能是代理伺服器的錯誤頁，不顯示內容
   const problem: unknown = response.status < 500 ? await response.json().catch(() => null) : null
   // 對外的網站只開放查看，操作在到達後端之前就被擋下，不會有後端的說明
-  const fallback = response.status === 403 ? '目前的網路只能查看，不能處理警報或批次。' : '後端暫時無法處理，請稍後再試。'
+  const fallback = response.status === 403 ? '目前的網路只能查看，不能處理警報、批次或借用設備。' : '後端暫時無法處理，請稍後再試。'
   throw new ApiError(response.status, readDetail(problem) ?? fallback)
 }
 

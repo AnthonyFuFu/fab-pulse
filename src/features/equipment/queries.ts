@@ -109,6 +109,6 @@ function pathOf(equipmentId: string): string {
   return `${BASE}/${encodeURIComponent(equipmentId)}`
 }
 
-function startOf(range: TimeRange): string {
+export function startOf(range: TimeRange): string {
   return new Date(Date.now() - RANGE_MS[range]).toISOString()
 }

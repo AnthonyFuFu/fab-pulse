@@ -49,6 +49,13 @@ export function toDateInput(iso: string): string {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
 }
 
+/** 以使用者的時區取出日期與時間，格式與 datetime-local 輸入框相同。 */
+export function toDateTimeInput(time: number): string {
+  const date = new Date(time)
+  const clock = [date.getHours(), date.getMinutes()].map((part) => String(part).padStart(2, '0')).join(':')
+  return `${toDateInput(date.toISOString())}T${clock}`
+}
+
 /** now 用資料取得的時間，畫面上的時間差才會與資料一致。 */
 export function formatAgo(iso: string, now: number): string {
   const seconds = Math.max(0, Math.floor((now - Date.parse(iso)) / 1_000))

@@ -5,15 +5,15 @@ import { DataView } from '../components/DataView'
 import { PageHeading } from '../components/PageHeading'
 import { EventTable } from '../features/equipment/EventTable'
 import { useEquipment, useMetrics, useReadings } from '../features/equipment/queries'
+import { E10Statistics } from '../features/equipment/E10Statistics'
+import { RangePicker } from '../features/equipment/RangePicker'
 import { ReadingChart } from '../features/equipment/ReadingChart'
 import { StatusHistoryTable } from '../features/equipment/StatusHistoryTable'
 import { StatusLabel } from '../features/equipment/StatusLabel'
 import { StatusTimeline } from '../features/equipment/StatusTimeline'
 import { TimeStatistics } from '../features/equipment/TimeStatistics'
-import { TIME_RANGES, type Equipment, type Readings, type TimeRange } from '../features/equipment/types'
+import type { Equipment, Readings, TimeRange } from '../features/equipment/types'
 import { formatDateTime, formatDuration } from '../utils/format'
-
-const RANGE_LABELS: Record<TimeRange, string> = { '24h': '最近 24 小時', '7d': '最近 7 天' }
 
 export function EquipmentDetailPage() {
   const { equipmentId = '' } = useParams()
@@ -97,15 +97,7 @@ function RangeStatistics({ equipmentId, range, onRangeChange }: RangeStatisticsP
 
   return (
     <>
-      <fieldset className="range-picker">
-        <legend>統計範圍</legend>
-        {TIME_RANGES.map((value) => (
-          <label key={value}>
-            <input type="radio" name="range" checked={range === value} onChange={() => onRangeChange(value)} />
-            {RANGE_LABELS[value]}
-          </label>
-        ))}
-      </fieldset>
+      <RangePicker value={range} onChange={onRangeChange} />
 
       <section className="panel" aria-labelledby="time-title">
         <div className="panel__heading">
@@ -119,6 +111,17 @@ function RangeStatistics({ equipmentId, range, onRangeChange }: RangeStatisticsP
             </>
           )}
         </DataView>
+      </section>
+
+      <section className="panel" aria-labelledby="e10-title">
+        <div className="panel__heading">
+          <h2 id="e10-title">時間用途</h2>
+          <span>依 SEMI E10 分類</span>
+        </div>
+        <DataView query={metrics}>{(data) => <E10Statistics times={data.e10} />}</DataView>
+        <Link className="panel__more" to={`/loans?equipmentId=${encodeURIComponent(equipmentId)}`}>
+          這台設備的借用紀錄
+        </Link>
       </section>
 
       <section className="panel" aria-labelledby="reading-title">
