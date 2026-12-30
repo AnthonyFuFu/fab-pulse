@@ -31,7 +31,7 @@ export function SimulationPage() {
         <DataView
           query={lots}
           isEmpty={(data) => data.totalItems === 0}
-          empty="還沒有投過批次。按「投片」開始，大約 30 到 50 分鐘完成。"
+          empty="還沒有投過批次。按「投片」開始，大約 5 到 8 分鐘完成。"
         >
           {(data) => (
             <>

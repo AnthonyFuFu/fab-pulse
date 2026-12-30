@@ -1,9 +1,9 @@
 import { formatDuration } from '../../utils/format'
 import type { Lot, LotStep } from './types'
 
-/** 剩下不到兩成時提醒；很短的步驟至少提前 10 秒。 */
+/** 剩下不到兩成時提醒；很短的步驟至少提前 3 秒。 */
 const NEAR_RATIO = 0.2
-const NEAR_MS = 10_000
+const NEAR_MS = 3_000
 
 export type TimerPhase = 'running' | 'near' | 'over'
 

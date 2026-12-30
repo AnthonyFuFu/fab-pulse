@@ -12,7 +12,7 @@ export const SCENARIOS = [
     slug: 'process-overtime',
     action: '加工超時',
     target: false,
-    effect: '下一個該出站的批次多停留約 2 分鐘，會出現加工超時警報；優先選你投的批次。',
+    effect: '下一個該出站的批次多停留約 40 秒，會出現加工超時警報；優先選你投的批次。',
   },
   { slug: 'normal-operation', action: '全部恢復正常', target: false, effect: '停機與失聯的設備恢復運作，溫度回到正常。' },
 ] as const
