@@ -48,6 +48,12 @@ export interface Lot {
   reworkCount: number
   /** 投片的人員；自動投入的批次是 null。 */
   releasedBy: string | null
+  /** 正在加工的設備；以下三項只有加工中才有。 */
+  equipmentId: string | null
+  /** 依標準時間應該出站的時間；進站時間是 lastProgressAt。 */
+  stepDueAt: string | null
+  /** 真實工廠的標準時間，單位是分鐘。 */
+  stepStandardMinutes: number | null
 }
 
 /** 還沒做的步驟，equipmentId 之後都是 null。 */
@@ -56,10 +62,14 @@ export interface LotStep {
   name: string
   recipe: string
   maxQueueMinutes: number | null
+  /** 真實工廠的標準時間，單位是分鐘。 */
+  standardMinutes: number
   equipmentId: string | null
   usedRecipe: string | null
   startedAt: string | null
   endedAt: string | null
+  /** 依標準時間應該出站的時間；加入計時之前的紀錄是 null。 */
+  dueAt: string | null
   waitedSeconds: number | null
   /** 只有曝光會使用原料，其他步驟是 null。 */
   materialLotId: string | null

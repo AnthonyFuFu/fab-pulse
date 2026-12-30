@@ -921,6 +921,74 @@ select {
   background: var(--down);
 }
 
+.step-timer {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.step-timer__text {
+  font-variant-numeric: tabular-nums;
+}
+
+.step-timer__bar {
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+.step-timer__bar span {
+  display: block;
+  height: 100%;
+  background: var(--series);
+}
+
+.step-timer.is-near strong {
+  color: #6b4300;
+}
+
+.step-timer.is-near .step-timer__bar span {
+  background: var(--idle);
+}
+
+.step-timer.is-over strong {
+  color: var(--error);
+}
+
+.step-timer.is-over .step-timer__bar span {
+  background: var(--down);
+}
+
+/* 固定在畫面下方，切換頁面也看得到；出現時頁尾留空間，內容才不會被蓋住 */
+.app-main:has(+ .step-reminders p) {
+  padding-bottom: 8rem;
+}
+
+.step-reminders {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+.step-reminders p {
+  padding: 0.625rem 0.875rem;
+  overflow-wrap: anywhere;
+  color: #6b4300;
+  background: #fdebc2;
+  border: 1px solid var(--idle);
+  border-radius: 4px;
+}
+
+.step-reminders .is-over {
+  color: var(--error);
+  background: var(--error-bg);
+  border-color: var(--down);
+}
+
 .lot-progress + .figures {
   margin-top: 1.25rem;
 }
@@ -1311,6 +1379,10 @@ select {
     color: var(--ink-soft);
     font-size: 0.875rem;
     font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .data-table--steps tbody th {
     white-space: nowrap;
   }
 

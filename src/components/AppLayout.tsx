@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 import { useLiveState } from '../features/live/LiveUpdates'
+import { StepReminders } from '../features/lots/StepReminders'
 
 const PAGES = [
   { path: '/', name: '總覽' },
@@ -44,6 +45,7 @@ export function AppLayout() {
       <main className="app-main" id="main">
         <Outlet />
       </main>
+      <StepReminders />
     </>
   )
 }

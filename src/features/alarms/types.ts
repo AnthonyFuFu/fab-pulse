@@ -12,12 +12,20 @@ export type AlarmSeverity = (typeof ALARM_SEVERITIES)[number]
 
 export const SEVERITY_LABELS: Record<AlarmSeverity, string> = { CRITICAL: '嚴重', MAJOR: '重要', MINOR: '次要' }
 
-export const ALARM_TYPES = ['EQUIPMENT_DOWN', 'EQUIPMENT_OFFLINE', 'EVENT_DELAYED', 'STATUS_FLAPPING', 'PROCESS_OUT_OF_CONTROL'] as const
+export const ALARM_TYPES = [
+  'EQUIPMENT_DOWN',
+  'EQUIPMENT_OFFLINE',
+  'PROCESS_OVERTIME',
+  'PROCESS_OUT_OF_CONTROL',
+  'STATUS_FLAPPING',
+  'EVENT_DELAYED',
+] as const
 export type AlarmType = (typeof ALARM_TYPES)[number]
 
 export const ALARM_TYPE_LABELS: Record<AlarmType, string> = {
   EQUIPMENT_DOWN: '設備停機',
   EQUIPMENT_OFFLINE: '設備失聯',
+  PROCESS_OVERTIME: '加工超時',
   EVENT_DELAYED: '事件延遲',
   STATUS_FLAPPING: '狀態頻繁切換',
   PROCESS_OUT_OF_CONTROL: '製程超出管制界限',

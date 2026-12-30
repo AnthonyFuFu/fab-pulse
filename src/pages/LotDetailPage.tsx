@@ -7,6 +7,7 @@ import { DisposeDialog } from '../features/lots/DisposeDialog'
 import { LotProgress } from '../features/lots/LotProgress'
 import { LotStatusLabel } from '../features/lots/LotStatusLabel'
 import { useLot, useLotSteps, useReworks } from '../features/lots/queries'
+import { describeScale } from '../features/lots/stepTimer'
 import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep, type Rework } from '../features/lots/types'
 import { formatDateTime, formatDuration } from '../utils/format'
 
@@ -53,7 +54,7 @@ function LotDetail({ lotId }: { lotId: string }) {
           <section className="panel" aria-labelledby="step-title">
             <div className="panel__heading">
               <h2 id="step-title">製程紀錄</h2>
-              <span>簡化的示範流程</span>
+              <span>{['簡化的示範流程', describeScale(steps.data ?? [])].filter(Boolean).join('，')}</span>
             </div>
             <DataView query={steps}>{(data) => <StepTable steps={data} />}</DataView>
           </section>
@@ -159,15 +160,15 @@ function ReworkTable({ reworks }: { reworks: Rework[] }) {
 
 function StepTable({ steps }: { steps: LotStep[] }) {
   return (
-    <table className="data-table">
+    <table className="data-table data-table--steps">
       <thead>
         <tr>
           <th scope="col">步驟</th>
           <th scope="col">設備</th>
           <th scope="col">配方</th>
           <th scope="col">開始前等待</th>
-          <th scope="col">開始</th>
-          <th scope="col">完成</th>
+          <th scope="col">加工時間</th>
+          <th scope="col">開始與完成</th>
         </tr>
       </thead>
       <tbody>
@@ -198,16 +199,37 @@ function StepTable({ steps }: { steps: LotStep[] }) {
             <td data-label="開始前等待">
               <Waited step={step} />
             </td>
-            <td data-label="開始" className="nowrap">
-              {step.startedAt && formatDateTime(step.startedAt)}
+            <td data-label="加工時間">
+              <span>
+                <Processed step={step} />
+                <span className="soft">標準 {formatDuration(step.standardMinutes * 60)}</span>
+              </span>
             </td>
-            <td data-label="完成" className="nowrap">
-              {step.endedAt && formatDateTime(step.endedAt)}
+            <td data-label="開始與完成" className="nowrap">
+              {step.startedAt && (
+                <span>
+                  {formatDateTime(step.startedAt)}
+                  {step.endedAt && <span className="soft">{formatDateTime(step.endedAt)}</span>}
+                </span>
+              )}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
+  )
+}
+
+/** 舊紀錄沒有應該出站的時間，只顯示花了多久。 */
+function Processed({ step: { startedAt, endedAt, dueAt } }: { step: LotStep }) {
+  if (!startedAt) return null
+  if (!endedAt) return '還沒出站'
+  const late = dueAt === null ? 0 : (Date.parse(endedAt) - Date.parse(dueAt)) / 1_000
+  return (
+    <span className={late >= 1 ? 'form-error' : undefined}>
+      {formatDuration((Date.parse(endedAt) - Date.parse(startedAt)) / 1_000)}
+      {late >= 1 && `（超時 ${formatDuration(late)}）`}
+    </span>
   )
 }
 

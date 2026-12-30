@@ -1,4 +1,5 @@
 import { formatDuration } from '../../utils/format'
+import { StepTimer } from './StepTimer'
 import type { Lot } from './types'
 
 /** 每一步一格，顯示批次走到哪裡。 */
@@ -12,6 +13,7 @@ export function LotProgress({ lot }: { lot: Lot }) {
         ))}
       </div>
       <p className="soft">{describe(lot)}</p>
+      <StepTimer lot={lot} />
     </div>
   )
 }

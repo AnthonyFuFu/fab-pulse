@@ -8,6 +8,12 @@ export const SCENARIOS = [
   { slug: 'process-drift', action: '溫度漂移', target: true, effect: '溫度慢慢升高，約 1 到 4 分鐘後超出管制界限。' },
   { slug: 'wrong-recipe', action: '用錯配方', target: true, effect: '這台設備的下一個批次用錯配方，會被扣留。' },
   { slug: 'queue-time-exceeded', action: '等待超時', target: false, effect: '下一個清洗完的批次進不了爐管，約 11 分鐘後被扣留。' },
+  {
+    slug: 'process-overtime',
+    action: '加工超時',
+    target: false,
+    effect: '下一個該出站的批次多停留約 2 分鐘，會出現加工超時警報；優先選你投的批次。',
+  },
   { slug: 'normal-operation', action: '全部恢復正常', target: false, effect: '停機與失聯的設備恢復運作，溫度回到正常。' },
 ] as const
 

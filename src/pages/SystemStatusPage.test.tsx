@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
-import { json, renderApp } from '../test/renderApp'
+import { json, pageOf, renderApp } from '../test/renderApp'
 
 function health(db: string, mqtt: string) {
   return {
@@ -10,9 +10,12 @@ function health(db: string, mqtt: string) {
   }
 }
 
+/** 每一頁都會查詢人員投的批次，另外回應，只留下健康檢查讓測試控制。 */
 function stubFetch() {
   const fetchMock = vi.fn<typeof fetch>()
-  vi.stubGlobal('fetch', fetchMock)
+  vi.stubGlobal('fetch', (path: string, init?: RequestInit) =>
+    path.startsWith('/api/v1/lots') ? Promise.resolve(json(pageOf([]))) : fetchMock(path, init),
+  )
   return fetchMock
 }
 

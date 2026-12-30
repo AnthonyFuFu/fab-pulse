@@ -19,7 +19,7 @@ export function SimulationPage() {
   return (
     <>
       <PageHeading title="模擬" />
-      <p className="summary">投入自己的批次，看它走完 16 個步驟；也可以製造設備狀況，看系統怎麼反應。</p>
+      <p className="summary">投入自己的批次，看它走完 16 個步驟，每一站都會倒數；也可以製造設備狀況，看系統怎麼反應。</p>
 
       <section className="panel" aria-labelledby="release-title">
         <div className="panel__heading">
@@ -31,7 +31,7 @@ export function SimulationPage() {
         <DataView
           query={lots}
           isEmpty={(data) => data.totalItems === 0}
-          empty="還沒有投過批次。按「投片」開始，大約 20 分鐘完成。"
+          empty="還沒有投過批次。按「投片」開始，大約 30 到 50 分鐘完成。"
         >
           {(data) => (
             <>

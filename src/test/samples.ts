@@ -57,6 +57,9 @@ export function lot(changes: Partial<Lot> = {}): Lot {
     completedAt: null,
     reworkCount: 0,
     releasedBy: null,
+    equipmentId: null,
+    stepDueAt: null,
+    stepStandardMinutes: null,
     ...changes,
   }
 }

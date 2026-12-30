@@ -34,7 +34,7 @@ test('顯示投片建議、週期與瓶頸站', async () => {
   expect(screen.getByRole('row', { name: /濕式清洗\s*瓶頸站 0 台，共 1 台 3 批 1 批 0 批 72.5%/ })).toBeVisible()
 
   await userEvent.click(screen.getByRole('radio', { name: '最近 7 天' }))
-  expect(requests).toHaveLength(2)
+  expect(requests.filter((request) => request.startsWith('GET /api/v1/wip'))).toHaveLength(2)
 })
 
 test('沒有完成的批次時不顯示推算的週期', async () => {

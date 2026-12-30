@@ -10,10 +10,12 @@ const DONE: LotStep = {
   name: '閘極氧化前清洗',
   recipe: 'WET-PREGATE',
   maxQueueMinutes: null,
+  standardMinutes: 18,
   equipmentId: 'WET-01',
   usedRecipe: 'WET-TEST',
   startedAt: '2026-05-15T01:57:00Z',
   endedAt: '2026-05-15T02:00:00Z',
+  dueAt: '2026-05-15T01:57:18Z',
   waitedSeconds: 180,
   materialLotId: null,
 }
@@ -23,10 +25,12 @@ const PENDING: LotStep = {
   name: '閘極氧化',
   recipe: 'FURN-GATEOX',
   maxQueueMinutes: 10,
+  standardMinutes: 449,
   equipmentId: null,
   usedRecipe: null,
   startedAt: null,
   endedAt: null,
+  dueAt: null,
   waitedSeconds: null,
   materialLotId: null,
 }
@@ -59,7 +63,9 @@ test('判定扣留的批次', async () => {
   renderApp('/lots/LOT-1')
 
   expect(await screen.findByText('WET-TEST，應為 WET-PREGATE')).toBeVisible()
-  expect(screen.getByRole('row', { name: /11. 閘極氧化.*還沒開始.*上限 10 分/ })).toBeVisible()
+  expect(screen.getByRole('row', { name: /11. 閘極氧化.*還沒開始.*上限 10 分.*7 小時 29 分/ })).toBeVisible()
+  expect(screen.getByText('3 分（超時 2 分 42 秒）')).toBeVisible()
+  expect(screen.getByText('簡化的示範流程，真實的 1 小時在這裡是 1 分')).toBeVisible()
 
   await userEvent.click(screen.getByRole('button', { name: '判定批次' }))
   const dialog = screen.getByRole('dialog', { name: '判定批次' })
@@ -139,4 +145,35 @@ test('超出管制界限的警報可以查當天經過的批次', async () => {
     'href',
     '/lots?status=all&equipmentId=ETCH-01&from=2026-05-15&to=2026-05-15',
   )
+})
+
+test('加工中的批次顯示倒數，人員投的批次快完成或超時時在每一頁提醒', async () => {
+  const now = Date.now()
+  const processing = (lotId: string, elapsedSeconds: number) =>
+    lot({
+      lotId,
+      status: 'PROCESSING',
+      currentStepNo: 5,
+      currentStepName: '淺溝槽蝕刻',
+      queueDeadline: null,
+      holdReason: null,
+      holdMessage: null,
+      heldAt: null,
+      releasedBy: 'operator-01',
+      equipmentId: 'ETCH-01',
+      lastProgressAt: new Date(now - elapsedSeconds * 1_000).toISOString(),
+      stepDueAt: new Date(now + (116 - elapsedSeconds) * 1_000).toISOString(),
+      stepStandardMinutes: 116,
+    })
+  stubApi({
+    'GET /api/v1/equipment': () => json(pageOf([equipment()])),
+    'GET /api/v1/lots': () => json(pageOf([processing('chip-1', 10), processing('chip-2', 100), processing('chip-3', 140)])),
+  })
+  renderApp('/lots')
+
+  expect(await screen.findByText(/^剩 1 分 4\d 秒$/)).toBeVisible()
+  expect(screen.getByText(/^快完成，剩 1\d 秒$/)).toBeVisible()
+  expect(screen.getByText(/^超過 2\d 秒，還沒出站$/)).toBeVisible()
+  expect(screen.getByText(/第 5 步（淺溝槽蝕刻）\s*快完成/)).toHaveTextContent('chip-2')
+  expect(screen.getByText(/第 5 步（淺溝槽蝕刻）\s*超時，還沒出站/)).toHaveTextContent('chip-3')
 })

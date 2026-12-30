@@ -130,6 +130,9 @@ export function AlarmCenterPage() {
                         {alarm.alarmType === 'PROCESS_OUT_OF_CONTROL' && (
                           <Link to={affectedLots(alarm)}>當天經過的批次</Link>
                         )}
+                        {alarm.alarmType === 'PROCESS_OVERTIME' && alarm.status !== 'RESOLVED' && (
+                          <Link to={`/lots?status=PROCESSING&equipmentId=${encodeURIComponent(alarm.equipmentId)}`}>還沒出站的批次</Link>
+                        )}
                       </th>
                       <td data-label="嚴重程度">
                         <SeverityLabel severity={alarm.severity} />

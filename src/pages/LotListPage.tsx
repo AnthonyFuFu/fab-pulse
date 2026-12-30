@@ -6,6 +6,7 @@ import { Pagination } from '../components/Pagination'
 import { SelectField } from '../components/SelectField'
 import { useAllEquipment } from '../features/equipment/queries'
 import { LotStatusLabel } from '../features/lots/LotStatusLabel'
+import { StepTimer } from '../features/lots/StepTimer'
 import { UNFINISHED, useLots } from '../features/lots/queries'
 import { DISPOSITION_LABELS, HOLD_REASON_LABELS, LOT_STATUS_LABELS, LOT_STATUSES, type Lot } from '../features/lots/types'
 import { useFilterParams } from '../hooks/useFilterParams'
@@ -150,6 +151,9 @@ function Note({ lot }: { lot: Lot }) {
         <span className="soft">{lot.holdMessage}</span>
       </span>
     )
+  }
+  if (lot.stepDueAt) {
+    return <StepTimer lot={lot} compact />
   }
   if (lot.queueDeadline) {
     return <span>最晚 {formatDateTime(lot.queueDeadline)} 開始</span>

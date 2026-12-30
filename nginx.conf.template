@@ -17,7 +17,7 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
-    # 「模擬」頁觸發情境；和其他修改資料的請求一樣，正式站在 Ingress 限制只有區域網路可以使用
+    # 「模擬」頁觸發情境；和其他修改資料的請求一樣，正式站在 Ingress 限制每個 IP 的操作頻率
     location /simulator/scenarios {
         proxy_pass ${SIMULATOR_URL}/api/v1/scenarios;
     }
