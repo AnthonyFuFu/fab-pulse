@@ -5,12 +5,12 @@ import type { Alarm } from '../features/alarms/types'
 import { json, pageOf, renderApp, stubApi } from '../test/renderApp'
 import { alarm, equipment } from '../test/samples'
 
-function stubAlarms(initial: Alarm, rejection?: string) {
+function stubAlarms(initial: Alarm, rejection?: Response) {
   let current = initial
   const bodies: unknown[] = []
   const change = (changes: Partial<Alarm>) => (_url: URL, init?: RequestInit) => {
     bodies.push(JSON.parse(String(init?.body)))
-    if (rejection) return json({ detail: rejection }, 409)
+    if (rejection) return rejection
     current = { ...current, ...changes }
     return json(current)
   }
@@ -57,7 +57,7 @@ test('確認警報後變成處理中，再解除就從清單消失', async () =>
 })
 
 test('後端拒絕時在對話框說明原因', async () => {
-  stubAlarms(alarm({ status: 'ACKNOWLEDGED' }), '設備 ETCH-01 還沒恢復，不能解除警報。')
+  stubAlarms(alarm({ status: 'ACKNOWLEDGED' }), json({ detail: '設備 ETCH-01 還沒恢復，不能解除警報。' }, 409))
   renderApp('/alarms')
 
   await userEvent.click(await screen.findByRole('button', { name: '解除 ETCH-01 設備停機' }))
@@ -68,6 +68,17 @@ test('後端拒絕時在對話框說明原因', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('設備 ETCH-01 還沒恢復，不能解除警報。')
   await userEvent.click(screen.getByRole('button', { name: '取消' }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('網站只開放查看時說明不能處理警報', async () => {
+  stubAlarms(alarm(), new Response('Forbidden', { status: 403 }))
+  renderApp('/alarms')
+
+  await userEvent.click(await screen.findByRole('button', { name: '確認 ETCH-01 設備停機' }))
+  await userEvent.type(screen.getByLabelText('處理人員'), 'operator-01')
+  await userEvent.click(screen.getByRole('button', { name: '確認警報' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('目前的網路只能查看，不能處理警報。')
 })
 
 test('依設備、狀態、嚴重程度與日期篩選', async () => {

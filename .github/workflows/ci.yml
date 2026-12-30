@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout code and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # 只回報、不擋下發布：新公布的漏洞可能與這次的修改無關
+      - name: Check dependencies for known vulnerabilities
+        continue-on-error: true
+        run: npm audit
+
+      # 版本規則與其他專案相同：master 每次通過測試就建立下一個 1.0.N，不使用 latest 或 commit SHA
+      - name: Calculate release tag
+        id: version
+        run: |
+          # 同一個 commit 重跑時沿用已建立的 tag
+          tag=$(git tag --list '1.0.*' --points-at "$GITHUB_SHA" --sort=-version:refname | head -n 1)
+          if [[ -z "$tag" ]]; then
+            latest=$(git tag --list '1.0.*' --sort=-version:refname | head -n 1)
+            patch="${latest##*.}"
+            tag="1.0.$(( ${patch:-0} + 1 ))"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # GHCR 的 Image 名稱只能用小寫
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}:$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pull Request 只確認 Image 能建置，不推送
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.version.outputs.image }}
+
+      - name: Create Git tag
+        if: github.event_name == 'push'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git rev-parse --quiet --verify "refs/tags/$TAG" > /dev/null; then
+            echo "Git tag $TAG already exists on this commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$GITHUB_SHA" -m "$TAG"
+          git push origin "$TAG"
