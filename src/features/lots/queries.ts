@@ -13,6 +13,8 @@ export interface LotFilter {
   equipmentId?: string
   materialLotId?: string
   keyword?: string
+  /** 只列出人員投的批次。 */
+  released?: 'true'
   from?: string
   to?: string
   /** 從 1 開始。 */
@@ -51,6 +53,18 @@ export function useReworks(lotId: string, enabled: boolean) {
     queryKey: ['lots', 'reworks', lotId],
     queryFn: ({ signal }) => getJson<Rework[]>(`${pathOf(lotId)}/reworks`, signal),
     enabled,
+  })
+}
+
+export function useReleaseLot() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: { lotId: string; releasedBy: string }) => postJson<Lot>(BASE, request),
+    onSuccess: () => {
+      for (const key of ['lots', 'dashboard', 'wip']) {
+        void queryClient.invalidateQueries({ queryKey: [key] })
+      }
+    },
   })
 }
 

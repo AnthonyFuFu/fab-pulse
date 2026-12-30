@@ -46,6 +46,8 @@ export interface Lot {
   lastProgressAt: string
   completedAt: string | null
   reworkCount: number
+  /** 投片的人員；自動投入的批次是 null。 */
+  releasedBy: string | null
 }
 
 /** 還沒做的步驟，equipmentId 之後都是 null。 */

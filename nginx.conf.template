@@ -17,6 +17,11 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    # 「模擬」頁觸發情境；和其他修改資料的請求一樣，正式站在 Ingress 限制只有區域網路可以使用
+    location /simulator/scenarios {
+        proxy_pass ${SIMULATOR_URL}/api/v1/scenarios;
+    }
+
     # 只對外提供整體健康狀態，其他 actuator 端點不經過這裡
     location = /actuator/health {
         proxy_pass ${BACKEND_URL};

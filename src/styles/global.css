@@ -877,8 +877,90 @@ select {
   }
 }
 
+/* 原料批號很長，換行才不會擠到步驟名稱 */
+.data-table a.soft {
+  white-space: normal;
+}
+
 .data-table__pending {
   color: var(--ink-soft);
+}
+
+/* 批次的進度，一步一格 */
+.lot-progress {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.lot-progress__steps {
+  display: flex;
+  gap: 2px;
+}
+
+.lot-progress__steps span {
+  flex: 1;
+  height: 0.75rem;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+.lot-progress__steps .is-done {
+  background: var(--run);
+}
+
+.lot-progress__steps .is-processing {
+  background: var(--series);
+}
+
+.lot-progress__steps .is-waiting {
+  background: var(--idle);
+}
+
+.lot-progress__steps .is-hold,
+.lot-progress__steps .is-closed {
+  background: var(--down);
+}
+
+.lot-progress + .figures {
+  margin-top: 1.25rem;
+}
+
+.release-list,
+.scenario-list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.release-list li {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+.release-list__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.scenario-target {
+  max-width: 16rem;
+}
+
+.scenario-list {
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.scenario-list li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
 }
 
 /* 圖表 */

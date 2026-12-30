@@ -13,5 +13,6 @@ RUN apk upgrade --no-cache
 USER 101
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/dist /usr/share/nginx/html
-ENV BACKEND_URL=http://backend:8080
+ENV BACKEND_URL=http://backend:8080 \
+    SIMULATOR_URL=http://simulator:8090
 EXPOSE 8080

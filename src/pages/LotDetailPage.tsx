@@ -4,6 +4,7 @@ import { ApiError } from '../api/client'
 import { DataView } from '../components/DataView'
 import { PageHeading } from '../components/PageHeading'
 import { DisposeDialog } from '../features/lots/DisposeDialog'
+import { LotProgress } from '../features/lots/LotProgress'
 import { LotStatusLabel } from '../features/lots/LotStatusLabel'
 import { useLot, useLotSteps, useReworks } from '../features/lots/queries'
 import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep, type Rework } from '../features/lots/types'
@@ -75,18 +76,22 @@ function LotDetail({ lotId }: { lotId: string }) {
 
 function LotInfo({ lot }: { lot: Lot }) {
   return (
-    <dl className="figures figures--lot">
-      <Info name="目前步驟">
-        第 {lot.currentStepNo} 步，共 {lot.totalSteps} 步
-      </Info>
-      <Info name="晶圓">{lot.waferCount} 片</Info>
-      <Info name="投片時間">{formatDateTime(lot.startedAt)}</Info>
-      {lot.completedAt ? (
-        <Info name="完成時間">{formatDateTime(lot.completedAt)}</Info>
-      ) : (
-        <Info name="最晚開始下一步">{lot.queueDeadline ? formatDateTime(lot.queueDeadline) : '沒有限制'}</Info>
-      )}
-    </dl>
+    <>
+      <LotProgress lot={lot} />
+      <dl className="figures figures--lot">
+        <Info name="目前步驟">
+          第 {lot.currentStepNo} 步，共 {lot.totalSteps} 步
+        </Info>
+        <Info name="晶圓">{lot.waferCount} 片</Info>
+        <Info name="投片時間">{formatDateTime(lot.startedAt)}</Info>
+        {lot.completedAt ? (
+          <Info name="完成時間">{formatDateTime(lot.completedAt)}</Info>
+        ) : (
+          <Info name="最晚開始下一步">{lot.queueDeadline ? formatDateTime(lot.queueDeadline) : '沒有限制'}</Info>
+        )}
+        {lot.releasedBy && <Info name="投片人員">{lot.releasedBy}</Info>}
+      </dl>
+    </>
   )
 }
 

@@ -10,6 +10,7 @@ const PAGES = [
   { path: '/wip', name: 'WIP' },
   { path: '/loans', name: '借機' },
   { path: '/alarms', name: '警報' },
+  { path: '/simulation', name: '模擬' },
   { path: '/system', name: '系統' },
 ]
 

@@ -11,6 +11,7 @@ import { LotListPage } from '../pages/LotListPage'
 import { MaterialListPage } from '../pages/MaterialListPage'
 import { MonitoringPage } from '../pages/MonitoringPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
+import { SimulationPage } from '../pages/SimulationPage'
 import { SystemStatusPage } from '../pages/SystemStatusPage'
 import { WipPage } from '../pages/WipPage'
 
@@ -29,6 +30,7 @@ export function App() {
         <Route path="loans" element={<LoanListPage />} />
         <Route path="loans/:loanId" element={<LoanDetailPage />} />
         <Route path="alarms" element={<AlarmCenterPage />} />
+        <Route path="simulation" element={<SimulationPage />} />
         <Route path="system" element={<SystemStatusPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
