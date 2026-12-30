@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchSystemHealth } from '../api/health'
 import type { SystemHealth } from '../types/health'
+
+const QUERY_KEY = ['system-health']
 
 const REFRESH_INTERVAL_MS = 10_000
 
@@ -9,39 +11,19 @@ export type SystemHealthState =
   | { phase: 'error'; checkedAt: Date }
   | { phase: 'success'; health: SystemHealth; checkedAt: Date }
 
-/** 每次檢查完成後等 10 秒再查下一次；recheck 會立刻重新開始。 */
+/** 每 10 秒檢查一次；recheck 會立刻重新開始。 */
 export function useSystemHealth() {
-  const [state, setState] = useState<SystemHealthState>({ phase: 'loading' })
-  const [attempt, setAttempt] = useState(0)
+  const queryClient = useQueryClient()
+  const query = useQuery({
+    queryKey: QUERY_KEY,
+    queryFn: ({ signal }) => fetchSystemHealth(signal),
+    refetchInterval: REFRESH_INTERVAL_MS,
+    retry: false,
+  })
 
-  useEffect(() => {
-    const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout> | undefined
+  let state: SystemHealthState = { phase: 'loading' }
+  if (query.isError) state = { phase: 'error', checkedAt: new Date(query.errorUpdatedAt) }
+  else if (query.isSuccess) state = { phase: 'success', health: query.data, checkedAt: new Date(query.dataUpdatedAt) }
 
-    async function check() {
-      let next: SystemHealthState
-      try {
-        const health = await fetchSystemHealth(controller.signal)
-        next = { phase: 'success', health, checkedAt: new Date() }
-      } catch {
-        next = { phase: 'error', checkedAt: new Date() }
-      }
-      if (controller.signal.aborted) return
-      setState(next)
-      timer = setTimeout(check, REFRESH_INTERVAL_MS)
-    }
-
-    void check()
-    return () => {
-      controller.abort()
-      clearTimeout(timer)
-    }
-  }, [attempt])
-
-  const recheck = useCallback(() => {
-    setState({ phase: 'loading' })
-    setAttempt((current) => current + 1)
-  }, [])
-
-  return { state, recheck }
+  return { state, recheck: () => void queryClient.resetQueries({ queryKey: QUERY_KEY }) }
 }

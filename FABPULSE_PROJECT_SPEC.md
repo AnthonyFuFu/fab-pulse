@@ -442,6 +442,9 @@ FabPulse 模擬一座小型工廠。工廠中的設備會定期回報狀態與�
     GET /api/v1/equipment/{equipmentId}/events
     GET /api/v1/equipment/{equipmentId}/status-history
     GET /api/v1/equipment/{equipmentId}/metrics
+    GET /api/v1/equipment/{equipmentId}/readings
+    GET /api/v1/lines
+    GET /api/v1/dashboard
 
 設備清單支援以下篩選：
 

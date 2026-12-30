@@ -1,3 +1,4 @@
+import { PageHeading } from '../components/PageHeading'
 import { StatusRow, type StatusTone } from '../components/StatusRow'
 import { useSystemHealth, type SystemHealthState } from '../hooks/useSystemHealth'
 import type { ComponentStatus, SystemHealth } from '../types/health'
@@ -61,7 +62,7 @@ export function SystemStatusPage() {
 
   return (
     <>
-      <h1>系統狀態</h1>
+      <PageHeading title="系統狀態" />
       <p className="summary" role="status">
         {summary}
       </p>

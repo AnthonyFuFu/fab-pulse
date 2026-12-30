@@ -11,11 +11,22 @@ FabPulse 是模擬智慧工廠的設備監控與事件處理平台，這裡是 R
 
 ## 目前進度
 
-目前只有「系統狀態」頁，顯示後端、資料庫與 MQTT 是否正常。儀表板、設備列表、設備詳細頁與警報中心在 Milestone 4 製作。
+| 頁面 | 網址 | 內容 |
+|---|---|---|
+| 總覽 | `/` | 各狀態的設備數、產線現況、未解除的警報、最近的狀態變化、最近 1 小時的訊息狀況 |
+| 設備列表 | `/equipment` | 搜尋、依產線與狀態篩選、排序、分頁 |
+| 設備詳細 | `/equipment/{設備代碼}` | 運行、閒置、停機時間，狀態時間軸，溫度與壓力，狀態紀錄與事件 |
+| 警報中心 | `/alarms` | 依設備、狀態、嚴重程度、類型與日期篩選，確認與解除警報 |
+| 系統狀態 | `/system` | 後端、資料庫與 MQTT 是否正常 |
+
+- 設備與警報每 5 秒更新一次，統計圖表每 15 秒；切到其他分頁時暫停。Milestone 5 會改成由後端即時推送（SSE）。
+- 後端中斷時保留最後一次的資料，並註明是什麼時間的資料。
+- 設備列表與警報中心的篩選條件放在網址，重新整理或分享連結都會保留。
+- 沒有登入功能。處理警報時輸入的人員名稱只記在這個瀏覽器，方便下次帶入。
 
 ## 使用技術
 
-Node.js 24、React 19、TypeScript 6、Vite 8、Vitest 5。
+Node.js 24、React 19、React Router 8、TanStack Query 5、TypeScript 6、Vite 8、Vitest 5。圖表用 SVG 與 CSS 自行繪製，沒有使用圖表套件。
 
 TypeScript 停在 6.0，因為 typescript-eslint 8 還不支援 TypeScript 7。
 
@@ -51,8 +62,11 @@ npm run build
 | 路徑 | 內容 |
 |---|---|
 | `src/pages/` | 頁面 |
-| `src/components/` | 共用元件 |
-| `src/hooks/` | 取得與更新資料 |
-| `src/api/` | 呼叫後端 |
-| `src/types/` | 資料格式 |
+| `src/features/` | 依功能分類的元件、查詢與資料格式：`equipment`、`alarms`、`dashboard` |
+| `src/components/` | 各頁共用的元件，例如載入、失敗、沒有資料的畫面 |
+| `src/hooks/` | 共用的 hook |
+| `src/api/` | 呼叫後端的共用程式 |
+| `src/utils/` | 時間與數字格式 |
+| `src/test/` | 測試共用的工具與資料 |
+| `src/types/` | 共用的資料格式 |
 | `src/styles/` | 樣式 |
