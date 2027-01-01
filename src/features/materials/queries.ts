@@ -26,7 +26,7 @@ export function useMaterials({ page, ...filter }: MaterialFilter) {
 export function useBlockMaterial(materialLotId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (request: { blockedBy: string; reason: string }) =>
+    mutationFn: (request: { reason: string }) =>
       postJson<Material>(`${BASE}/${encodeURIComponent(materialLotId)}/block`, request),
     // 失敗也要更新，因為常見的原因是別人已經先停用了
     onSettled: () => {

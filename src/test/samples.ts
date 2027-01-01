@@ -2,6 +2,7 @@ import type { Alarm } from '../features/alarms/types'
 import type { Equipment } from '../features/equipment/types'
 import type { Loan } from '../features/loans/types'
 import type { Lot } from '../features/lots/types'
+import type { Stations } from '../features/stations/queries'
 
 export function equipment(changes: Partial<Equipment> = {}): Equipment {
   return {
@@ -81,4 +82,23 @@ export function loan(changes: Partial<Loan> = {}): Loan {
     returnedAt: null,
     ...changes,
   }
+}
+
+export const STATIONS: Stations = {
+  shift: { team: 'A', endsAt: '2026-05-15T11:00:00Z' },
+  stations: [
+    {
+      code: 'FURN',
+      name: '氧化爐管',
+      department: '擴散部',
+      equipmentIds: ['FURN-01'],
+      steps: [{ stepNo: 11, name: '閘極氧化' }],
+      contacts: [
+        { employeeId: 'E401', name: '曾冠霖', title: '設備工程師', team: null, extension: '6401', email: 'e401@fabpulse.example', lead: true, onDuty: false },
+        { employeeId: 'E402', name: '廖美惠', title: '作業員', team: 'A', extension: '6402', email: 'e402@fabpulse.example', lead: false, onDuty: true },
+        { employeeId: 'E403', name: '賴明哲', title: '作業員', team: 'B', extension: '6403', email: 'e403@fabpulse.example', lead: false, onDuty: false },
+      ],
+    },
+    { code: 'ETCH', name: '蝕刻', department: '蝕刻部', equipmentIds: ['ETCH-01'], steps: [], contacts: [] },
+  ],
 }

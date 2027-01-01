@@ -12,6 +12,7 @@ import { StatusHistoryTable } from '../features/equipment/StatusHistoryTable'
 import { StatusLabel } from '../features/equipment/StatusLabel'
 import { StatusTimeline } from '../features/equipment/StatusTimeline'
 import { TimeStatistics } from '../features/equipment/TimeStatistics'
+import { StationContacts } from '../features/stations/StationContacts'
 import type { Equipment, Readings, TimeRange } from '../features/equipment/types'
 import { formatDateTime, formatDuration } from '../utils/format'
 
@@ -42,6 +43,7 @@ function EquipmentDetail({ equipmentId }: { equipmentId: string }) {
               {(data) => <EquipmentInfo equipment={data} />}
             </DataView>
           </section>
+          <StationContacts isResponsible={(station) => station.equipmentIds.includes(equipmentId)} />
           <RangeStatistics equipmentId={equipmentId} range={range} onRangeChange={setRange} />
           <StatusHistoryTable equipmentId={equipmentId} />
           <EventTable equipmentId={equipmentId} />

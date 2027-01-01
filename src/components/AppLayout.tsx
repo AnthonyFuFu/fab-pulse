@@ -1,11 +1,13 @@
 import { NavLink, Outlet } from 'react-router'
 import { useLiveState } from '../features/live/LiveUpdates'
 import { StepReminders } from '../features/lots/StepReminders'
+import { SessionMenu } from '../features/session/SessionMenu'
 
 const PAGES = [
   { path: '/', name: '總覽' },
   { path: '/monitoring', name: '監控' },
   { path: '/equipment', name: '設備' },
+  { path: '/stations', name: '站點' },
   { path: '/lots', name: '批次' },
   { path: '/materials', name: '原料' },
   { path: '/wip', name: 'WIP' },
@@ -35,6 +37,7 @@ export function AppLayout() {
             ))}
           </nav>
           <span className="app-header__note">模擬工廠，未連接真實設備</span>
+          <SessionMenu />
         </div>
       </header>
       <div role="status">

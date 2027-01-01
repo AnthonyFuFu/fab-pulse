@@ -27,7 +27,7 @@ export function RequestLoanDialog({ departments, onClose, onDone }: RequestLoanD
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, requestedBy, remember) => {
+      onSubmit={(form) => {
         const purpose = LOAN_PURPOSES.find((value) => value === form.get('purpose'))
         if (!purpose) return
         mutate(
@@ -38,14 +38,8 @@ export function RequestLoanDialog({ departments, onClose, onDone }: RequestLoanD
             reason: String(form.get('reason')).trim(),
             plannedStart: new Date(String(form.get('start'))).toISOString(),
             plannedEnd: new Date(String(form.get('end'))).toISOString(),
-            requestedBy,
           },
-          {
-            onSuccess: (loan) => {
-              remember()
-              onDone(loan)
-            },
-          },
+          { onSuccess: onDone },
         )
       }}
     >

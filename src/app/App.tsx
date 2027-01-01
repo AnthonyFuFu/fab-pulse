@@ -12,6 +12,7 @@ import { MaterialListPage } from '../pages/MaterialListPage'
 import { MonitoringPage } from '../pages/MonitoringPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { SimulationPage } from '../pages/SimulationPage'
+import { StationListPage } from '../pages/StationListPage'
 import { SystemStatusPage } from '../pages/SystemStatusPage'
 import { WipPage } from '../pages/WipPage'
 
@@ -23,6 +24,7 @@ export function App() {
         <Route path="monitoring" element={<MonitoringPage />} />
         <Route path="equipment" element={<EquipmentListPage />} />
         <Route path="equipment/:equipmentId" element={<EquipmentDetailPage />} />
+        <Route path="stations" element={<StationListPage />} />
         <Route path="lots" element={<LotListPage />} />
         <Route path="lots/:lotId" element={<LotDetailPage />} />
         <Route path="materials" element={<MaterialListPage />} />

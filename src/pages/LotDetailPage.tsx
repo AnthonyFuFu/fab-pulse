@@ -9,6 +9,7 @@ import { LotStatusLabel } from '../features/lots/LotStatusLabel'
 import { useLot, useLotSteps, useReworks } from '../features/lots/queries'
 import { describeScale } from '../features/lots/stepTimer'
 import { DISPOSITION_LABELS, HOLD_REASON_LABELS, type Lot, type LotStep, type Rework } from '../features/lots/types'
+import { StationContacts } from '../features/stations/StationContacts'
 import { formatDateTime, formatDuration } from '../utils/format'
 
 export function LotDetailPage() {
@@ -43,6 +44,7 @@ function LotDetail({ lotId }: { lotId: string }) {
             <DataView query={lot}>{(data) => <LotInfo lot={data} />}</DataView>
           </section>
           {lot.data?.holdReason && <HoldPanel lot={lot.data} onDispose={() => setDisposing(true)} />}
+          {lot.data?.status === 'HOLD' && <CurrentStationContacts stepNo={lot.data.currentStepNo} />}
           {reworked && (
             <section className="panel" aria-labelledby="rework-title">
               <div className="panel__heading">
@@ -73,6 +75,10 @@ function LotDetail({ lotId }: { lotId: string }) {
       )}
     </>
   )
+}
+
+function CurrentStationContacts({ stepNo }: { stepNo: number }) {
+  return <StationContacts isResponsible={({ steps }) => steps.some((step) => step.stepNo === stepNo)} />
 }
 
 function LotInfo({ lot }: { lot: Lot }) {

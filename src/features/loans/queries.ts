@@ -81,7 +81,7 @@ export function useRequestLoan() {
 export function useActOnLoan(loanId: number) {
   const refresh = useRefreshLoans()
   return useMutation({
-    mutationFn: (request: { action: LoanAction; operator: string; note: string }) =>
+    mutationFn: (request: { action: LoanAction; note: string }) =>
       postJson<Loan>(`${pathOf(loanId)}/actions`, request),
     // 失敗也要更新，因為常見的原因是別人已經先處理了
     onSettled: refresh,

@@ -39,14 +39,13 @@ test('停用原料後說明原因，並可查看用過的批次', async () => {
   await userEvent.click(screen.getByRole('button', { name: '停用 PR-2' }))
   const dialog = screen.getByRole('dialog', { name: '停用原料' })
   expect(within(dialog).getByText(/還在生產的 2 個批次會被扣留/)).toBeVisible()
-  await userEvent.type(within(dialog).getByLabelText('處理人員'), 'operator-01')
   await userEvent.type(within(dialog).getByLabelText('停用原因'), '供應商通知不合格')
   await userEvent.click(within(dialog).getByRole('button', { name: '停用原料' }))
 
   expect(await screen.findByText('PR-2：已停用。')).toBeVisible()
   expect(await screen.findByText('供應商通知不合格')).toBeVisible()
   expect(screen.queryByRole('button', { name: '停用 PR-2' })).not.toBeInTheDocument()
-  expect(bodies).toEqual([{ blockedBy: 'operator-01', reason: '供應商通知不合格' }])
+  expect(bodies).toEqual([{ reason: '供應商通知不合格' }])
 })
 
 test('篩選條件來自網址', async () => {

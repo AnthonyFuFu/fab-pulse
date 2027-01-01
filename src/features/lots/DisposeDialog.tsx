@@ -24,20 +24,18 @@ export function DisposeDialog({ lot, onClose, onDone }: DisposeDialogProps) {
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, disposedBy, remember) => {
+      onSubmit={(form) => {
         const disposition = DISPOSITIONS.find((value) => value === form.get('disposition'))
         if (!disposition) return
         mutate(
-          { disposition, disposedBy, note: String(form.get('note')).trim() },
+          { disposition, note: String(form.get('note')).trim() },
           {
-            onSuccess: () => {
-              remember()
+            onSuccess: () =>
               onDone(
                 disposition === 'REWORK'
                   ? `${lot.lotId}：已送回重新曝光。`
                   : `${lot.lotId}：已判定為${DISPOSITION_LABELS[disposition]}。`,
-              )
-            },
+              ),
           },
         )
       }}

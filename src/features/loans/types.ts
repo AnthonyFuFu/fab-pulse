@@ -79,7 +79,6 @@ export interface LoanRequest {
   reason: string
   plannedStart: string
   plannedEnd: string
-  requestedBy: string
 }
 
 export interface LoanImpact {

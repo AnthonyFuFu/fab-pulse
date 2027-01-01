@@ -69,7 +69,6 @@ test('判定扣留的批次', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: '判定批次' }))
   const dialog = screen.getByRole('dialog', { name: '判定批次' })
-  await userEvent.type(within(dialog).getByLabelText('處理人員'), 'operator-01')
   await userEvent.selectOptions(within(dialog).getByLabelText('判定結果'), '報廢')
   await userEvent.type(within(dialog).getByLabelText('判定說明'), '配方錯誤')
   await userEvent.click(within(dialog).getByRole('button', { name: '判定批次' }))
@@ -77,7 +76,7 @@ test('判定扣留的批次', async () => {
   expect(await screen.findByText('LOT-1：已判定為報廢。')).toBeVisible()
   expect(await screen.findByText(/operator-01 於 .* 判定為\s*報廢。配方錯誤/)).toBeVisible()
   expect(screen.queryByRole('button', { name: '判定批次' })).not.toBeInTheDocument()
-  expect(bodies).toEqual([{ disposition: 'SCRAP', disposedBy: 'operator-01', note: '配方錯誤' }])
+  expect(bodies).toEqual([{ disposition: 'SCRAP', note: '配方錯誤' }])
 })
 
 test('重工後回到曝光等待，並留下紀錄', async () => {
@@ -106,7 +105,6 @@ test('重工後回到曝光等待，並留下紀錄', async () => {
   expect(await screen.findByRole('link', { name: '光阻 PR-1' })).toHaveAttribute('href', '/materials?keyword=PR-1')
   await userEvent.click(screen.getByRole('button', { name: '判定批次' }))
   const dialog = screen.getByRole('dialog', { name: '判定批次' })
-  await userEvent.type(within(dialog).getByLabelText('處理人員'), 'operator-01')
   await userEvent.selectOptions(within(dialog).getByLabelText('判定結果'), '重工')
   await userEvent.type(within(dialog).getByLabelText('判定說明'), '換新的光阻')
   await userEvent.click(within(dialog).getByRole('button', { name: '判定批次' }))

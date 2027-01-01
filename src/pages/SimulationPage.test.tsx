@@ -32,13 +32,12 @@ test('投片後前往批次頁看進度', async () => {
   expect(requests).toContain('GET /api/v1/lots?released=true&page=0&size=20')
   await userEvent.click(screen.getByRole('button', { name: '投片' }))
   const dialog = screen.getByRole('dialog', { name: '投片' })
-  await userEvent.type(within(dialog).getByLabelText('處理人員'), 'operator-01')
   await userEvent.type(within(dialog).getByLabelText('批次名稱'), '我的晶片')
   await userEvent.click(within(dialog).getByRole('button', { name: '投片' }))
 
   expect(await screen.findByRole('heading', { name: '我的晶片' })).toBeVisible()
   expect(await screen.findByText('等待設備，準備做第 1 步（爐管前清洗）')).toBeVisible()
-  expect(bodies).toEqual([{ lotId: '我的晶片', releasedBy: 'operator-01' }])
+  expect(bodies).toEqual([{ lotId: '我的晶片' }])
 })
 
 test('完成的批次顯示花費的時間', async () => {

@@ -1,3 +1,9 @@
+# 外層已經處理 HTTPS 時沿用它的標頭，後端才知道登入的 Cookie 只能走 HTTPS
+map $http_x_forwarded_proto $original_proto {
+    default $http_x_forwarded_proto;
+    ''      $scheme;
+}
+
 server {
     listen 8080;
     root /usr/share/nginx/html;
@@ -14,7 +20,7 @@ server {
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $original_proto;
     }
 
     # 「模擬」頁觸發情境；和其他修改資料的請求一樣，正式站在 Ingress 限制每個 IP 的操作頻率

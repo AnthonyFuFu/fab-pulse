@@ -17,17 +17,7 @@ export function ReleaseLotDialog({ onClose, onDone }: ReleaseLotDialogProps) {
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, releasedBy, remember) =>
-        mutate(
-          { lotId: String(form.get('lotId')).trim(), releasedBy },
-          {
-            onSuccess: (lot) => {
-              remember()
-              onDone(lot)
-            },
-          },
-        )
-      }
+      onSubmit={(form) => mutate({ lotId: String(form.get('lotId')).trim() }, { onSuccess: onDone })}
     >
       <label className="field">
         <span>批次名稱</span>

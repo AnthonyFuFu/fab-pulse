@@ -27,13 +27,10 @@ export function AlarmActionDialog({ alarm, onClose, onDone }: AlarmActionDialogP
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, operator, remember) => {
+      onSubmit={(form) => {
         const note = String(form.get('note') ?? '').trim()
-        mutate(resolving ? { kind: 'resolve', operator, note } : { kind: 'acknowledge', operator }, {
-          onSuccess: () => {
-            remember()
-            onDone(`${alarmName}：${resolving ? '已解除' : '已確認，狀態改為處理中'}。`)
-          },
+        mutate(resolving ? { kind: 'resolve', note } : { kind: 'acknowledge' }, {
+          onSuccess: () => onDone(`${alarmName}：${resolving ? '已解除' : '已確認，狀態改為處理中'}。`),
         })
       }}
     >

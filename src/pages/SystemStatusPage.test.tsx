@@ -10,11 +10,13 @@ function health(db: string, mqtt: string) {
   }
 }
 
-/** 每一頁都會查詢人員投的批次，另外回應，只留下健康檢查讓測試控制。 */
+/** 每一頁都會查詢人員投的批次與登入的員工，另外回應，只留下健康檢查讓測試控制。 */
 function stubFetch() {
   const fetchMock = vi.fn<typeof fetch>()
   vi.stubGlobal('fetch', (path: string, init?: RequestInit) =>
-    path.startsWith('/api/v1/lots') ? Promise.resolve(json(pageOf([]))) : fetchMock(path, init),
+    path.startsWith('/actuator/health')
+      ? fetchMock(path, init)
+      : Promise.resolve(json(path.startsWith('/api/v1/lots') ? pageOf([]) : { employee: null })),
   )
   return fetchMock
 }

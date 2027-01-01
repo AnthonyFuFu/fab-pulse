@@ -67,8 +67,12 @@ figure {
 }
 
 .app-header__note {
+  order: 2;
+  width: 100%;
+  padding-bottom: 0.5rem;
   color: #c4d0dc;
   font-size: 0.875rem;
+  text-align: center;
 }
 
 .app-main {
@@ -209,11 +213,11 @@ button:disabled {
   transform: none;
 }
 
-/* 手機排成兩列 */
+/* 選單放在名稱與登入的下一列；手機再排成兩列 */
 .app-nav {
   display: grid;
   order: 1;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   width: 100%;
   gap: 0 0.75rem;
 }
@@ -241,8 +245,17 @@ button:disabled {
   outline-color: #9cc8f5;
 }
 
-.app-header__note {
+.session-menu {
+  display: flex;
   margin-left: auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.session-menu > button {
+  min-height: 2.25rem;
+  padding-inline: 0.875rem;
+  border: 1px solid #8fa3b7;
 }
 
 /* 即時更新中斷；沒有中斷時不佔位置 */
@@ -1031,6 +1044,59 @@ select {
   gap: 0.75rem;
 }
 
+/* 站點與聯絡人 */
+.station-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.station-grid .panel {
+  margin-top: 0;
+}
+
+.station-equipment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block: 0.5rem;
+}
+
+.contact-list {
+  padding: 0;
+  list-style: none;
+}
+
+.contact-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.125rem 1rem;
+  padding-block: 0.625rem;
+}
+
+.contact-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.contact-list li > :last-child {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* 第一列是姓名與分機，職稱與郵件在下方 */
+.contact-list li > :nth-child(3) {
+  grid-area: 1 / 2;
+  text-align: right;
+}
+
+.contact-list__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
 /* 圖表 */
 .timeline {
   position: relative;
@@ -1313,20 +1379,26 @@ select {
     grid-column: auto;
   }
 
-  .app-header__inner {
-    padding-top: 0;
-  }
-
   .app-nav {
     display: flex;
-    order: 0;
-    width: auto;
-    gap: 0 0.75rem;
-    margin-left: 0.75rem;
+    gap: 0 1.25rem;
   }
 
-  .app-nav a {
-    padding-block: 1rem 0.8125rem;
+  .app-header__note {
+    order: 0;
+    width: auto;
+    margin-left: auto;
+    padding-bottom: 0;
+  }
+
+  .session-menu {
+    margin-left: 0;
+  }
+
+  /* 放得下時，郵件與職稱同一列 */
+  .contact-list li > :last-child {
+    grid-column: auto;
+    justify-self: auto;
   }
 
   .status-counts,
@@ -1402,9 +1474,8 @@ select {
 }
 
 @media (min-width: 64rem) {
-  .app-nav {
-    gap: 0 1.25rem;
-    margin-left: 1.5rem;
+  .station-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .columns {
@@ -1419,5 +1490,22 @@ select {
 
   .figures--info {
     grid-template-columns: 1.4fr 0.8fr 0.6fr 1.6fr 0.8fr 0.9fr;
+  }
+}
+
+/* 寬度足夠時，頁首全部排成一列 */
+@media (min-width: 75rem) {
+  .app-header__inner {
+    padding-top: 0;
+  }
+
+  .app-nav {
+    order: 0;
+    width: auto;
+    margin-left: 1.5rem;
+  }
+
+  .app-nav a {
+    padding-block: 1rem 0.8125rem;
   }
 }

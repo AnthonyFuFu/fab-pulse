@@ -42,7 +42,6 @@ test('申請借用，並提醒會讓整站停下來', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: '申請借用' }))
   const dialog = within(screen.getByRole('dialog', { name: '申請借用' }))
-  await userEvent.type(dialog.getByLabelText('處理人員'), 'engineer-01')
   await userEvent.selectOptions(dialog.getByLabelText('設備'), 'ETCH-01')
   expect(await dialog.findByText(/這一站會停下來/)).toBeVisible()
   // 管理這台設備的部門不需要申請
@@ -54,7 +53,7 @@ test('申請借用，並提醒會讓整站停下來', async () => {
 
   expect(await screen.findByRole('heading', { name: 'ETCH-01 借用' })).toBeVisible()
   expect(bodies).toHaveLength(1)
-  expect(bodies[0]).toMatchObject({ equipmentId: 'ETCH-01', departmentCode: 'RD', purpose: 'PROCESS_DEVELOPMENT', requestedBy: 'engineer-01' })
+  expect(bodies[0]).toMatchObject({ equipmentId: 'ETCH-01', departmentCode: 'RD', purpose: 'PROCESS_DEVELOPMENT' })
   expect(Date.parse(String(bodies[0].plannedEnd)) - Date.parse(String(bodies[0].plannedStart))).toBe(4 * 3_600_000)
 })
 
@@ -75,7 +74,6 @@ test('核准後顯示下一步的操作', async () => {
   await userEvent.click(screen.getByRole('button', { name: '核准' }))
   const dialog = within(screen.getByRole('dialog', { name: '核准' }))
   expect(await dialog.findByText(/借走後還有 2 台蝕刻設備可以生產/)).toBeVisible()
-  await userEvent.type(dialog.getByLabelText('處理人員'), 'manager-01')
   await userEvent.click(dialog.getByRole('button', { name: '核准' }))
 
   expect(await screen.findByText('已完成：核准。')).toBeVisible()
@@ -94,14 +92,13 @@ test('後端拒絕時顯示原因，已結束的借用沒有操作', async () =>
   const { unmount } = renderApp('/loans/3')
   await userEvent.click(await screen.findByRole('button', { name: '開始使用' }))
   const dialog = within(screen.getByRole('dialog'))
-  await userEvent.type(dialog.getByLabelText('處理人員'), 'engineer-01')
   await userEvent.click(dialog.getByRole('button', { name: '開始使用' }))
   expect(await dialog.findByRole('alert')).toHaveTextContent('設備正在加工批次 LOT-1')
   unmount()
 
   renderApp('/loans/4')
   expect(await screen.findByText('已歸還')).toBeVisible()
-  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(within(screen.getByRole('main')).queryByRole('button')).not.toBeInTheDocument()
 })
 
 test('找不到借用時說明', async () => {

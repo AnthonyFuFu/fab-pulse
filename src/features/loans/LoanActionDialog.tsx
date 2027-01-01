@@ -21,15 +21,10 @@ export function LoanActionDialog({ loan, action, onClose, onDone }: LoanActionDi
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, operator, remember) =>
+      onSubmit={(form) =>
         mutate(
-          { action, operator, note: String(form.get('note')).trim() },
-          {
-            onSuccess: () => {
-              remember()
-              onDone(`已完成：${LOAN_ACTION_LABELS[action]}。`)
-            },
-          },
+          { action, note: String(form.get('note')).trim() },
+          { onSuccess: () => onDone(`已完成：${LOAN_ACTION_LABELS[action]}。`) },
         )
       }
     >

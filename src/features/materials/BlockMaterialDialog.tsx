@@ -24,17 +24,7 @@ export function BlockMaterialDialog({ material, onClose, onDone }: BlockMaterial
       error={error}
       isPending={isPending}
       onClose={onClose}
-      onSubmit={(form, blockedBy, remember) =>
-        mutate(
-          { blockedBy, reason: String(form.get('reason')).trim() },
-          {
-            onSuccess: (blocked) => {
-              remember()
-              onDone(blocked)
-            },
-          },
-        )
-      }
+      onSubmit={(form) => mutate({ reason: String(form.get('reason')).trim() }, { onSuccess: onDone })}
     >
       <label className="field">
         <span>停用原因</span>

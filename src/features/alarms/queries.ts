@@ -31,16 +31,16 @@ export function useAlarms({ page = 1, size = 20, status, ...filter }: AlarmFilte
 }
 
 export type AlarmAction =
-  | { kind: 'acknowledge'; operator: string }
-  | { kind: 'resolve'; operator: string; note: string }
+  | { kind: 'acknowledge' }
+  | { kind: 'resolve'; note: string }
 
 export function useAlarmAction(alarmId: number) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (action: AlarmAction) =>
       action.kind === 'acknowledge'
-        ? postJson<Alarm>(`${BASE}/${alarmId}/acknowledge`, { acknowledgedBy: action.operator })
-        : postJson<Alarm>(`${BASE}/${alarmId}/resolve`, { resolvedBy: action.operator, resolutionNote: action.note }),
+        ? postJson<Alarm>(`${BASE}/${alarmId}/acknowledge`, {})
+        : postJson<Alarm>(`${BASE}/${alarmId}/resolve`, { resolutionNote: action.note }),
     // 失敗也要更新，因為常見的原因是別人已經先處理了
     onSettled: () => {
       for (const key of ['alarms', 'dashboard', 'equipment']) {

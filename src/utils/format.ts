@@ -7,10 +7,16 @@ const DATE_TIME = new Intl.DateTimeFormat('zh-TW', {
   hourCycle: 'h23',
 })
 
+const TIME = new Intl.DateTimeFormat('zh-TW', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
 const PERCENT = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 })
 
 export function formatDateTime(iso: string | number): string {
   return DATE_TIME.format(new Date(iso))
+}
+
+export function formatTime(iso: string): string {
+  return TIME.format(new Date(iso))
 }
 
 export function formatPercent(part: number, whole: number): string {

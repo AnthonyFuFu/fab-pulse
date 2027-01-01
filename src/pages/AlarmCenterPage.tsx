@@ -17,6 +17,7 @@ import {
   type Alarm,
 } from '../features/alarms/types'
 import { useAllEquipment } from '../features/equipment/queries'
+import { OnDuty } from '../features/stations/OnDuty'
 import { useFilterParams } from '../hooks/useFilterParams'
 import { formatDateTime, startOfDay, toDateInput } from '../utils/format'
 
@@ -138,7 +139,10 @@ export function AlarmCenterPage() {
                         <SeverityLabel severity={alarm.severity} />
                       </td>
                       <td data-label="設備">
-                        <Link to={`/equipment/${encodeURIComponent(alarm.equipmentId)}`}>{alarm.equipmentId}</Link>
+                        <span>
+                          <Link to={`/equipment/${encodeURIComponent(alarm.equipmentId)}`}>{alarm.equipmentId}</Link>
+                          {alarm.status !== 'RESOLVED' && <OnDuty equipmentId={alarm.equipmentId} />}
+                        </span>
                       </td>
                       <td data-label="建立時間" className="nowrap">{formatDateTime(alarm.openedAt)}</td>
                       <td data-label="處理狀態">

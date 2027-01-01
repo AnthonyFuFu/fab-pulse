@@ -59,7 +59,7 @@ export function useReworks(lotId: string, enabled: boolean) {
 export function useReleaseLot() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (request: { lotId: string; releasedBy: string }) => postJson<Lot>(BASE, request),
+    mutationFn: (request: { lotId: string }) => postJson<Lot>(BASE, request),
     onSuccess: () => {
       for (const key of ['lots', 'dashboard', 'wip']) {
         void queryClient.invalidateQueries({ queryKey: [key] })
@@ -71,7 +71,7 @@ export function useReleaseLot() {
 export function useDisposeLot(lotId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (decision: { disposition: Disposition; disposedBy: string; note: string }) =>
+    mutationFn: (decision: { disposition: Disposition; note: string }) =>
       postJson<Lot>(`${pathOf(lotId)}/dispose`, decision),
     // 失敗也要更新，因為常見的原因是別人已經先判定了
     onSettled: () => {

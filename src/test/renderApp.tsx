@@ -31,14 +31,21 @@ export function pageOf<T>(items: T[], totalPages = items.length ? 1 : 0) {
 
 type Handler = (url: URL, init?: RequestInit) => Response | Promise<Response>
 
+/** 預設已經登入，沒有設定站點；測試可以用自己的回應取代。 */
+const DEFAULTS: Record<string, Handler> = {
+  'GET /api/v1/session': () => json({ employee: { employeeId: 'E101', name: '陳柏翰' } }),
+  'GET /api/v1/stations': () => json({ shift: { team: 'A', endsAt: '2026-05-15T11:00:00Z' }, stations: [] }),
+}
+
 /** 用「方法 路徑」對應回應；沒有列出的路徑回 404。 */
 export function stubApi(handlers: Record<string, Handler>) {
   const requests: string[] = []
+  const responses = { ...DEFAULTS, ...handlers }
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     const url = new URL(path, 'http://localhost')
     const key = `${init?.method ?? 'GET'} ${url.pathname}`
     requests.push(`${key}${decodeURIComponent(url.search)}`)
-    return handlers[key]?.(url, init) ?? json({ detail: '找不到資料' }, 404)
+    return responses[key]?.(url, init) ?? json({ detail: '找不到資料' }, 404)
   })
   return requests
 }
